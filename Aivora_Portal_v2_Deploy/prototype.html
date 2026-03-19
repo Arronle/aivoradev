@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aivora — 高保真交互原型 v3</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--bg1:#111111;--bg2:#1a1a1a;--bg3:#222222;--bg4:#2a2a2a;
+  --green:#00d49a;--green2:#00a87a;--gd:rgba(0,212,154,.12);--gb:rgba(0,212,154,.25);
+  --red:#ff3b5c;--rd:rgba(255,59,92,.13);
+  --amber:#ff9500;--ad:rgba(255,149,0,.13);
+  --blue:#0af;--bd:rgba(0,170,255,.13);
+  --teal:#00cfcf;
+  --cray:#ff6b3d;--cd:rgba(255,107,61,.13);--cb:rgba(255,107,61,.22);
+  --text0:#ffffff;--text1:#888888;--text2:#444444;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);
+  --mono:'JetBrains Mono',monospace;--ui:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:var(--ui);background:#050507;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 60px;}
+
+.demo-header{width:100%;max-width:1060px;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.demo-logo{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:3px;color:var(--green);display:flex;align-items:center;gap:8px;}
+.demo-logo span{width:7px;height:7px;border-radius:50%;background:var(--green);}
+.demo-meta{font-size:11px;color:#444;font-family:var(--mono);}
+.demo-badge{padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;background:var(--gd);color:var(--green);border:1px solid var(--gb);font-family:var(--mono);}
+
+.page-selector{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:24px;}
+.ps-btn{padding:6px 14px;border-radius:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border2);background:var(--bg2);color:#666;cursor:pointer;transition:all .15s;font-family:var(--ui);}
+.ps-btn:hover{color:var(--text0);}
+.ps-btn.active{background:var(--green);color:#000;border-color:var(--green);}
+.ps-btn.cray.active{background:var(--cray);color:#fff;border-color:var(--cray);}
+
+.phone-wrap{display:flex;align-items:flex-start;gap:28px;width:100%;max-width:1060px;justify-content:center;}
+
+/* Phone frame */
+.phone{
+  width:390px;height:844px;background:var(--bg);border-radius:50px;
+  border:1.5px solid rgba(255,255,255,0.09);
+  box-shadow:0 0 0 6px #080808,0 0 0 7px rgba(255,255,255,0.04),0 40px 80px rgba(0,0,0,.9);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;
+}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:0 0 18px 18px;z-index:999;}
+.sb{height:48px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 8px;flex-shrink:0;background:var(--bg);}
+.sb-time{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text0);}
+.sb-icons{display:flex;gap:5px;align-items:center;}
+
+/* Top nav */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 7px;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;z-index:40;}
+.tn-l{display:flex;align-items:center;gap:8px;}
+.hbtn{width:32px;height:32px;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5px;cursor:pointer;}
+.hbtn:active{background:var(--bg3);}
+.hl{width:13px;height:1.5px;background:#666;border-radius:1px;}
+.hl:last-child{width:9px;}
+.logo-w{display:flex;align-items:center;gap:6px;}
+.logo-m{width:24px;height:24px;background:var(--green);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.logo-t{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:2px;color:var(--text0);}
+.tn-r{display:flex;gap:7px;align-items:center;}
+.bal-c{padding:4px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--text0);}
+.notif-b{width:30px;height:30px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+.npip{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg);}
+
+/* Ticker strip */
+.ticker{height:28px;overflow:hidden;background:var(--bg1);border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;}
+.ticker-inner{display:flex;animation:tick 22s linear infinite;}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ti{display:flex;align-items:center;gap:5px;padding:0 12px;font-family:var(--mono);font-size:10.5px;border-right:1px solid var(--border);white-space:nowrap;flex-shrink:0;}
+.ts{color:#555;font-weight:500;}
+.tp{color:var(--text0);}
+.tc.up{color:var(--green);}
+.tc.dn{color:var(--red);}
+
+/* Pages */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .18s;}
+.page.active{opacity:1;pointer-events:all;}
+.scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scr::-webkit-scrollbar{display:none;}
+
+/* ═══════ CHAT PAGE ═══════ */
+.chat-msgs{flex:1;overflow-y:auto;padding:10px 13px 6px;display:flex;flex-direction:column;gap:12px;}
+.chat-msgs::-webkit-scrollbar{display:none;}
+.cray-hdr{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--bg1);border:1px solid var(--border2);border-radius:12px;margin-bottom:2px;}
+.cray-av{width:36px;height:36px;background:var(--cd);border:1.5px solid var(--cray);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;position:relative;}
+.cpulse{position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--cray);opacity:0;animation:cpulse 2.5s ease-in-out infinite;}
+@keyframes cpulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.cray-name{font-size:12.5px;font-weight:700;color:var(--text0);}
+.cray-sub{font-size:10px;color:#555;margin-top:1px;}
+.o-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);margin-left:auto;}
+.msg{display:flex;flex-direction:column;gap:5px;max-width:88%;animation:mi .26s ease;}
+@keyframes mi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg.ai{align-self:flex-start;}
+.msg.user{align-self:flex-end;}
+.mwho{font-size:9.5px;font-weight:700;color:var(--cray);letter-spacing:.3px;}
+.msg.user .mwho{color:var(--text2);align-self:flex-end;}
+.bbl{padding:10px 12px;border-radius:13px;font-size:12.5px;line-height:1.65;}
+.msg.ai .bbl{background:var(--bg1);border:1px solid var(--border2);border-top-left-radius:3px;color:var(--text0);}
+.msg.user .bbl{background:var(--bg2);border:1px solid var(--gb);border-bottom-right-radius:3px;color:var(--text0);}
+.bbl b{color:#fff;font-weight:700;}
+.hi{color:var(--green);font-weight:700;}
+.warn{color:var(--amber);font-weight:700;}
+.danger{color:var(--red);font-weight:700;}
+.tpc{margin-top:8px;padding:11px 12px;background:rgba(10,10,10,.9);border:1px solid var(--border2);border-radius:9px;}
+.tpc-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.tpc-pair{font-family:var(--mono);font-size:12.5px;font-weight:600;color:#fff;}
+.dtag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px;font-family:var(--mono);}
+.dtag.long{background:var(--gd);color:var(--green);}
+.dtag.short{background:var(--rd);color:var(--red);}
+.tpc-rows{display:flex;flex-direction:column;gap:4.5px;}
+.trow{display:flex;justify-content:space-between;font-size:11px;}
+.tk{color:#555;}
+.tv{font-family:var(--mono);font-weight:500;color:#fff;}
+.tv.up{color:var(--green);}
+.tv.dn{color:var(--red);}
+.score-w{margin-top:8px;}
+.score-t{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.sl{color:#444;font-family:var(--mono);}
+.sn{color:var(--green);font-family:var(--mono);font-weight:600;}
+.str{height:3.5px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.sf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--green),#00ffb2);}
+.risk-c{margin-top:8px;padding:10px 12px;background:rgba(255,149,0,.07);border:1px solid rgba(255,149,0,.2);border-radius:9px;}
+.risk-ct{font-size:11.5px;font-weight:700;color:var(--amber);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.rrow{display:flex;flex-direction:column;gap:3px;margin-bottom:5px;}
+.rrow:last-child{margin-bottom:0;}
+.rrt{display:flex;justify-content:space-between;font-size:10.5px;}
+.rrk{color:#555;}
+.rrv{font-family:var(--mono);font-weight:600;}
+.rrv.rd{color:var(--red);}
+.rrv.am{color:var(--amber);}
+.rrv.gn{color:var(--green);}
+.rbar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.rbf{height:100%;border-radius:2px;}
+.rbf.rd{background:var(--red);}
+.rbf.am{background:var(--amber);}
+.rbf.gn{background:var(--green);}
+.macts{display:flex;gap:5px;flex-wrap:wrap;}
+.btn-wrap{position:relative;display:inline-flex;}
+.btn-wrap .btn-tip{
+  display:none;position:absolute;bottom:calc(100% + 7px);left:50%;
+  transform:translateX(-50%);
+  background:#0F172A;border:1px solid rgba(0,229,195,.25);border-radius:8px;
+  padding:8px 11px;font-size:11.5px;color:#94A3B8;line-height:1.55;
+  width:220px;z-index:500;pointer-events:none;font-family:var(--sans);
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.btn-wrap .btn-tip::after{
+  content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:#0F172A;
+}
+.btn-wrap:hover .btn-tip{display:block;}
+.abtn{padding:5px 11px;font-size:11.5px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:#fff;cursor:pointer;font-family:var(--ui);font-weight:600;transition:all .15s;white-space:nowrap;}
+.abtn:active{opacity:.7;transform:scale(.97);}
+.abtn.primary{background:var(--green);color:#000;border-color:var(--green);}
+.abtn.danger{background:var(--rd);color:var(--red);border-color:rgba(255,59,92,.3);}
+.tybb{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--bg1);border:1px solid var(--border2);border-radius:13px;border-top-left-radius:3px;width:52px;}
+.td{width:5px;height:5px;border-radius:50%;background:var(--cray);opacity:.3;animation:td 1.2s ease-in-out infinite;}
+.td:nth-child(2){animation-delay:.2s;}
+.td:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.chat-btm{background:var(--bg);border-top:1px solid var(--border);flex-shrink:0;}
+.chips-r{display:flex;gap:5px;padding:8px 13px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.chips-r::-webkit-scrollbar{display:none;}
+.chip{padding:4px 10px;font-size:11px;border-radius:999px;border:1px solid var(--border2);background:var(--bg2);color:#666;cursor:pointer;white-space:nowrap;font-family:var(--ui);font-weight:600;flex-shrink:0;}
+.chip:active{color:var(--green);}
+.kk-p{background:var(--bg1);border-top:1px solid var(--border2);padding:12px 13px 5px;display:none;animation:ku .2s ease;}
+@keyframes ku{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.kk-p.open{display:block;}
+.kk-title{font-size:9.5px;font-weight:700;color:#444;letter-spacing:1px;text-transform:uppercase;font-family:var(--mono);margin-bottom:10px;}
+.kk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
+.kk-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+.kk-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;border:1px solid var(--border);transition:transform .15s;}
+.kk-item:active .kk-icon{transform:scale(.88);}
+.kk-lb{font-size:9.5px;color:#555;font-weight:600;text-align:center;}
+.kk-icon.c1{background:var(--gd);}
+.kk-icon.c2{background:var(--bd);}
+.kk-icon.c3{background:var(--ad);}
+.kk-icon.c4{background:var(--rd);}
+.kk-icon.c5{background:var(--cd);}
+.kk-icon.c6{background:rgba(168,85,247,.12);}
+.kk-icon.c7{background:rgba(99,102,241,.12);}
+.kk-icon.c8{background:var(--gd);}
+.kk-icon.c9{background:rgba(14,165,233,.12);}
+.kk-icon.c10{background:rgba(249,115,22,.12);}
+.inp-r{display:flex;align-items:center;gap:7px;padding:8px 13px 16px;}
+.plus-b{width:36px;height:36px;border-radius:10px;background:var(--bg2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px;color:#555;line-height:1;transition:all .2s;flex-shrink:0;font-weight:300;}
+.plus-b.open{background:var(--cd);border-color:var(--cray);color:var(--cray);transform:rotate(45deg);}
+.inp-f{flex:1;padding:9px 12px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;color:#fff;font-size:13px;font-family:var(--ui);outline:none;transition:border-color .15s;}
+.inp-f::placeholder{color:#333;}
+.inp-f:focus{border-color:var(--green);}
+.snd-b{width:36px;height:36px;background:var(--green);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.snd-b:active{background:var(--green2);transform:scale(.95);}
+
+/* ═══════ MARKET PAGE (matching screenshot) ═══════ */
+.mkt-search{padding:10px 14px 8px;background:var(--bg);}
+.mkt-search-bar{display:flex;align-items:center;gap:10px;}
+.mkt-search-input{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:8px;padding:8px 12px;}
+.mkt-search-input input{background:none;border:none;outline:none;color:#fff;font-size:13px;font-family:var(--ui);flex:1;}
+.mkt-search-input input::placeholder{color:#444;}
+.mkt-more-btn{color:#555;font-size:18px;cursor:pointer;}
+.mkt-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);flex-shrink:0;}
+.mkt-tab{padding:10px 16px;font-size:14px;font-weight:600;color:#555;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.mkt-tab.active{color:#fff;border-bottom-color:#fff;}
+.mkt-sub-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.mkt-sub-btns{display:flex;gap:5px;}
+.mkt-sub-btn{padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;}
+.mkt-sub-btn.active{background:var(--bg3);color:#fff;}
+.mkt-sub-btn:not(.active){color:#555;}
+.mkt-star-row{display:flex;align-items:center;gap:6px;padding:7px 14px 5px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.mkt-star{font-size:16px;cursor:pointer;opacity:.4;}
+.mkt-star.active{opacity:1;}
+.mkt-sort{display:flex;justify-content:space-between;padding:7px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.mkt-sort-col{display:flex;align-items:center;gap:4px;font-size:11px;color:#444;}
+.sort-arrows{display:flex;flex-direction:column;gap:1px;}
+.sort-arrows span{font-size:7px;color:#333;line-height:1;}
+/* Market list rows */
+.mkt-rows{display:flex;flex-direction:column;}
+.mkt-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.mkt-row:active{background:var(--bg2);}
+.mkt-row-l{display:flex;flex-direction:column;gap:3px;}
+.mkt-row-pair{font-size:14px;font-weight:600;color:#fff;display:flex;align-items:center;gap:5px;}
+.perp-tag{font-size:10px;font-weight:600;padding:1px 5px;border-radius:3px;background:var(--bg3);color:#666;}
+.mkt-row-vol{font-size:11px;color:#444;}
+.mkt-row-vol .star-icon{font-size:10px;}
+.mkt-row-vol .star-icon.y{color:#f0b900;}
+.mkt-row-vol .star-icon.g{color:var(--green);}
+.mkt-row-m{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.mkt-row-price{font-size:14px;font-weight:500;color:#fff;font-family:var(--mono);}
+.mkt-row-usd{font-size:11px;color:#444;font-family:var(--mono);}
+.mkt-row-r{min-width:72px;}
+.chg-badge{display:flex;align-items:center;justify-content:center;border-radius:5px;padding:7px 8px;font-size:13px;font-weight:600;font-family:var(--mono);}
+.chg-badge.up{background:var(--green);color:#000;}
+.chg-badge.dn{background:var(--red);color:#fff;}
+/* AI Score overlay strip */
+.ai-score-strip{
+  background:rgba(0,212,154,.06);border-top:1px solid rgba(0,212,154,.12);
+  padding:4px 14px;display:flex;align-items:center;justify-content:space-between;
+}
+.ai-score-label{font-size:9.5px;color:var(--green);font-family:var(--mono);font-weight:600;}
+.ai-score-bar-mini{display:flex;gap:2px;}
+.ai-score-seg{width:16px;height:3px;border-radius:1px;background:var(--bg3);}
+.ai-score-seg.g{background:var(--green);}
+.ai-score-seg.a{background:var(--amber);}
+.ai-blocked-strip{background:rgba(255,59,92,.06);border-top:1px solid rgba(255,59,92,.1);padding:3px 14px;font-size:10px;color:var(--red);font-family:var(--mono);}
+
+/* ═══════ FUTURES PAGE (matching screenshots) ═══════ */
+.fut-header{display:flex;align-items:center;gap:6px;padding:9px 14px 7px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.fut-tab{font-size:14px;font-weight:600;cursor:pointer;padding:4px 2px;}
+.fut-tab.active{color:#fff;}
+.fut-tab:not(.active){color:#333;}
+.fut-tab-sep{color:#222;font-size:12px;}
+.fut-pair-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.fut-pair{font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;}
+.fut-pair .perp-tag{font-size:11px;}
+.fut-pct{font-size:13px;font-weight:600;color:var(--red);}
+.fut-icons{display:flex;gap:10px;align-items:center;}
+.aiva-btn{
+  display:flex;align-items:center;gap:5px;padding:4px 9px;
+  background:rgba(0,207,207,.1);border:1px solid rgba(0,207,207,.25);
+  border-radius:6px;font-size:11px;font-weight:700;color:var(--teal);cursor:pointer;
+  font-family:var(--mono);
+}
+.fut-body{display:flex;flex:1;overflow:hidden;}
+/* Order book */
+.ob{width:155px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.ob-header{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--border);}
+.ob-h{font-size:10px;color:#444;}
+.ob-price-row{display:flex;justify-content:space-between;padding:2.5px 8px;}
+.ob-price{font-size:11.5px;font-family:var(--mono);color:#fff;}
+.ob-price.bid{color:var(--red);}
+.ob-price.ask{color:var(--green);}
+.ob-size{font-size:11px;font-family:var(--mono);color:#444;}
+.ob-mid{display:flex;justify-content:center;align-items:center;padding:5px 8px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.ob-last{font-size:16px;font-weight:700;color:var(--red);font-family:var(--mono);}
+/* Order form */
+.of{flex:1;padding:9px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
+.of::-webkit-scrollbar{display:none;}
+.of-funding{font-size:9.5px;color:#444;font-family:var(--mono);}
+.of-row{display:flex;gap:6px;}
+.of-seg-row{display:flex;gap:6px;margin-bottom:2px;}
+.of-seg{flex:1;padding:6px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;text-align:center;border:1px solid var(--border);}
+.of-seg.active{background:var(--bg3);color:#fff;border-color:var(--border2);}
+.of-seg:not(.active){color:#444;}
+.of-lev{display:flex;gap:5px;}
+.lev-pill{padding:4px 8px;border-radius:5px;border:1px solid var(--border2);font-size:11px;font-weight:700;color:var(--red);cursor:pointer;font-family:var(--mono);}
+.of-btn{padding:5px;border-radius:6px;text-align:center;font-size:11px;font-weight:700;cursor:pointer;}
+.of-btn.open{background:var(--gd);border:1px solid var(--gb);color:var(--green);}
+.of-btn.close{background:var(--bg3);border:1px solid var(--border);color:#555;}
+.of-avail{display:flex;justify-content:space-between;font-size:10px;color:#444;font-family:var(--mono);}
+.of-type{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px;cursor:pointer;}
+.of-type span{color:#888;}
+.of-type .arrow{color:#444;font-size:10px;}
+.of-input{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:12px;font-family:var(--mono);color:#fff;position:relative;}
+.of-input-label{font-size:9px;color:#444;margin-bottom:2px;}
+.of-input-val{font-size:13px;font-weight:500;}
+.of-bbo{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:10.5px;color:#777;cursor:pointer;}
+.of-slider{display:flex;align-items:center;gap:3px;}
+.of-slider-track{flex:1;height:3px;background:var(--bg3);border-radius:2px;position:relative;}
+.of-slider-fill{width:10%;height:100%;background:var(--green);border-radius:2px;}
+.of-dot{width:10px;height:10px;border-radius:50%;background:#fff;position:absolute;top:-3.5px;left:8%;}
+.of-tpsl{display:flex;align-items:center;gap:6px;font-size:11px;color:#555;}
+.of-tpsl input[type=checkbox]{width:12px;height:12px;}
+.of-can-open{font-size:10px;color:#444;}
+.of-can-open span{font-family:var(--mono);color:#888;}
+.buy-long-btn{padding:12px;border-radius:7px;background:var(--green);text-align:center;font-size:14px;font-weight:700;color:#000;cursor:pointer;width:100%;}
+.buy-long-btn:active{background:var(--green2);}
+.sell-short-btn{padding:12px;border-radius:7px;background:var(--red);text-align:center;font-size:14px;font-weight:700;color:#fff;cursor:pointer;width:100%;}
+.sell-short-btn:active{opacity:.8;}
+/* AI suggestion overlay on futures */
+.ai-suggest-bar{
+  background:rgba(0,212,154,.07);border-top:1px solid rgba(0,212,154,.15);
+  padding:6px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.ai-suggest-txt{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px;}
+.ai-suggest-btn{padding:3px 9px;border-radius:5px;background:var(--green);color:#000;font-size:10.5px;font-weight:700;cursor:pointer;font-family:var(--mono);}
+/* Position tabs */
+.pos-tabs{display:flex;border-top:1px solid var(--border);flex-shrink:0;}
+.pos-tab{flex:1;padding:9px 0;text-align:center;font-size:12px;font-weight:600;color:#444;cursor:pointer;border-bottom:2px solid transparent;}
+.pos-tab.active{color:#fff;border-bottom-color:#fff;}
+.pos-tab-count{font-size:10px;margin-left:2px;}
+.pos-content{flex:1;overflow-y:auto;padding:8px 14px 10px;}
+.pos-content::-webkit-scrollbar{display:none;}
+.pos-card-sm{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px;}
+.pos-card-sm:last-child{margin-bottom:0;}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.pc-price-row{display:flex;align-items:center;gap:6px;}
+.pc-price{font-family:var(--mono);font-size:12.5px;color:var(--red);}
+.pc-pct{font-family:var(--mono);font-size:11px;color:var(--red);}
+.pc-bars{display:flex;gap:2px;margin-left:4px;}
+.pc-bar{width:3px;height:10px;background:var(--bg3);border-radius:1px;}
+.pc-bar.on{background:var(--red);}
+.pc-actions{display:flex;gap:6px;}
+.pc-act{font-size:12px;color:#555;cursor:pointer;}
+.pc-tags{display:flex;gap:5px;align-items:center;margin-bottom:8px;}
+.ptag{padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:600;}
+.ptag.pair{background:var(--bg3);color:#aaa;}
+.ptag.long{background:rgba(0,212,154,.15);color:var(--green);}
+.ptag.iso{background:var(--bg3);color:#666;}
+.ptag.lev{background:var(--bg3);color:#666;}
+.pc-pnl-row{display:flex;justify-content:space-between;align-items:flex-end;}
+.pc-pnl-label{font-size:10px;color:#444;}
+.pc-pnl-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--green);}
+.pc-pnl-pct{font-family:var(--mono);font-size:12px;color:var(--green);}
+.close-all-btn{float:right;margin-bottom:6px;padding:4px 10px;border-radius:5px;background:var(--bg3);border:1px solid var(--border2);font-size:11px;color:#888;cursor:pointer;}
+
+/* ═══════ SPOT PAGE (matching screenshot) ═══════ */
+.spot-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px 8px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.spot-pair{font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;}
+.spot-pct{font-size:13px;font-weight:600;color:var(--red);}
+.spot-icons{display:flex;gap:10px;align-items:center;color:#555;}
+.spot-body{display:flex;flex:1;overflow:hidden;}
+.spot-of{flex:1;padding:9px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;}
+.spot-of::-webkit-scrollbar{display:none;}
+.spot-bs{display:flex;gap:0;border-radius:7px;overflow:hidden;border:1px solid var(--border);margin-bottom:2px;}
+.spot-bs-btn{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;}
+.spot-bs-btn.buy{background:var(--green);color:#000;}
+.spot-bs-btn.sell{background:var(--bg2);color:#555;}
+.spot-of-avail{display:flex;justify-content:space-between;font-size:10px;color:#444;font-family:var(--mono);}
+.spot-price-input{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;}
+.spot-price-label{font-size:9.5px;color:#444;margin-bottom:3px;}
+.spot-price-val{font-size:14px;font-family:var(--mono);color:#fff;font-weight:500;}
+.spot-price-usd{font-size:9.5px;color:#444;font-family:var(--mono);}
+.spot-qty-input{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;}
+.spot-qty-label{font-size:11px;color:#444;}
+.spot-qty-unit{font-size:11px;color:#555;font-family:var(--mono);}
+.spot-slider{height:3px;background:var(--bg3);border-radius:2px;margin:4px 0;position:relative;}
+.spot-slider-fill{width:5%;height:100%;background:var(--green);border-radius:2px;}
+.spot-slider-dot{width:10px;height:10px;border-radius:50%;background:#fff;position:absolute;top:-3.5px;left:3%;}
+.spot-amt{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#444;}
+.spot-amt span{font-family:var(--mono);color:#555;}
+.spot-fee-row{display:flex;justify-content:space-between;font-size:10px;color:#333;font-family:var(--mono);}
+.buy-btc-btn{padding:12px;border-radius:7px;background:var(--green);text-align:center;font-size:14px;font-weight:700;color:#000;cursor:pointer;}
+.buy-btc-btn:active{background:var(--green2);}
+.spot-order-tabs{display:flex;border-top:1px solid var(--border);flex-shrink:0;}
+.spot-otab{flex:1;padding:8px 0;text-align:center;font-size:12px;font-weight:600;color:#444;cursor:pointer;border-bottom:2px solid transparent;}
+.spot-otab.active{color:#fff;border-bottom-color:#fff;}
+.spot-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 14px;gap:10px;}
+.spot-empty-icon{font-size:32px;opacity:.3;}
+.spot-empty-txt{font-size:12px;color:#444;}
+
+/* ═══════ ASSETS PAGE (matching screenshot) ═══════ */
+.assets-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;}
+.assets-tabs::-webkit-scrollbar{display:none;}
+.at{padding:10px 14px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;color:#444;border-bottom:2px solid transparent;}
+.at.active{color:#fff;border-bottom-color:#fff;}
+.assets-total{padding:14px 14px 10px;}
+.assets-total-lbl{font-size:12px;color:#555;display:flex;align-items:center;gap:5px;margin-bottom:6px;}
+.assets-total-val{font-size:32px;font-weight:700;color:#fff;font-family:var(--mono);}
+.assets-total-usd{font-size:13px;color:#444;font-family:var(--mono);margin-top:2px;}
+.assets-qr{position:absolute;right:14px;top:14px;color:#333;font-size:20px;}
+.assets-actions{display:flex;gap:0;padding:8px 0 6px;border-bottom:1px solid var(--border);margin:0 14px;}
+.ast-action{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;cursor:pointer;}
+.ast-action-icon{width:40px;height:40px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.ast-action-lbl{font-size:11px;color:#555;}
+.assets-dist-title{font-size:13px;font-weight:700;color:#fff;padding:10px 14px 6px;}
+.assets-dist-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:0 14px 8px;}
+.dist-seg{height:100%;}
+.dist-seg.white{background:#fff;flex:.04;}
+.dist-seg.teal{background:var(--teal);flex:.95;}
+.dist-seg.orange{background:#ff9500;flex:.01;}
+.dist-labels{display:flex;flex-direction:column;gap:6px;padding:0 14px 10px;border-bottom:1px solid var(--border);}
+.dist-label-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.dist-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.dist-name{color:#aaa;margin-left:7px;flex:1;}
+.dist-val{color:#aaa;font-family:var(--mono);font-size:12px;}
+/* Assets coin list */
+.assets-coin-big{padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+.assets-coin-big:active{background:var(--bg2);}
+.acb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.acb-coin{display:flex;align-items:center;gap:9px;}
+.acb-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:var(--mono);}
+.acb-icon.usdt{background:rgba(38,161,123,.2);color:#26A17B;}
+.acb-sym{font-size:14px;font-weight:600;color:#fff;}
+.acb-bal{font-family:var(--mono);font-size:14px;font-weight:600;color:#fff;}
+.acb-mid{display:flex;justify-content:space-between;font-size:12px;color:#444;font-family:var(--mono);}
+.acb-usd{font-family:var(--mono);font-size:12px;color:#444;}
+.acb-pct-row{display:flex;justify-content:space-between;align-items:center;}
+.acb-bar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;width:80px;}
+.acb-bar-fill{height:100%;border-radius:2px;background:var(--teal);}
+.acb-pct{font-family:var(--mono);font-size:11px;color:#444;}
+.acb-circle-btn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+/* Small coin grid */
+.assets-coin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:1px;}
+.acg-card{background:var(--bg);padding:12px 14px;cursor:pointer;}
+.acg-card:active{background:var(--bg2);}
+.acg-coin{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.acg-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--mono);}
+.acg-icon.btc{background:rgba(247,147,26,.2);color:#F7931A;}
+.acg-icon.eth{background:rgba(98,126,234,.2);color:#627EEA;}
+.acg-icon.bnb{background:rgba(240,185,11,.2);color:#F0B90B;}
+.acg-icon.bera{background:rgba(255,100,50,.2);color:#FF6432;}
+.acg-icon.apt{background:rgba(0,170,255,.2);color:#0af;}
+.acg-icon.zil{background:rgba(74,202,174,.2);color:#4ACAAE;}
+.acg-icon.not{background:rgba(100,100,255,.2);color:#6464ff;}
+.acg-sym{font-size:12px;font-weight:600;color:#fff;}
+.acg-bal{font-family:var(--mono);font-size:12px;color:#fff;font-weight:500;}
+.acg-usd{font-family:var(--mono);font-size:11px;color:#444;}
+.acg-bot{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.acg-pct{font-family:var(--mono);font-size:10px;color:#333;}
+.acg-circle-btn{width:22px;height:22px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+/* ═══════ DRAWER ═══════ */
+.dov{position:absolute;inset:0;background:rgba(0,0,0,.65);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+.dov.open{opacity:1;pointer-events:all;}
+.dr{position:absolute;top:0;left:0;bottom:0;width:295px;background:var(--bg);border-right:1px solid var(--border2);z-index:201;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);}
+.dr::-webkit-scrollbar{display:none;}
+.dov.open .dr{transform:translateX(0);}
+.dr-head{padding:44px 16px 14px;background:var(--bg1);border-bottom:1px solid var(--border);}
+.dr-user{display:flex;align-items:center;gap:10px;margin-bottom:13px;}
+.dr-av{width:44px;height:44px;background:linear-gradient(135deg,var(--green),#005C47);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#000;flex-shrink:0;}
+.dr-name{font-size:14px;font-weight:700;color:#fff;}
+.dr-uid{font-family:var(--mono);font-size:10px;color:#444;margin-top:2px;}
+.dr-vip{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--ad);color:var(--amber);border:1px solid rgba(255,149,0,.2);font-family:var(--mono);margin-left:auto;}
+.dr-bals{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.dr-bal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;}
+.dr-bal-l{font-size:9.5px;color:#444;font-family:var(--mono);margin-bottom:2px;}
+.dr-bal-v{font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;}
+.dr-bal-v.up{color:var(--green);}
+.dr-sec{padding:9px 10px 3px;}
+.dr-sec-lbl{font-size:9.5px;font-weight:700;letter-spacing:1.1px;color:#333;text-transform:uppercase;font-family:var(--mono);padding:0 5px;margin-bottom:3px;}
+.dr-item{display:flex;align-items:center;justify-content:space-between;padding:9px 7px;border-radius:8px;cursor:pointer;transition:background .15s;margin-bottom:1px;}
+.dr-item:active{background:var(--bg2);}
+.dr-item.active{background:var(--gd);}
+.dr-item.active .dr-item-lbl{color:var(--green);}
+.dr-item.cray-item{background:var(--cd);}
+.dr-item.cray-item .dr-item-lbl{color:var(--cray);}
+.dr-item-l{display:flex;align-items:center;gap:9px;}
+.dr-ico{width:30px;height:30px;border-radius:7px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.dr-item.active .dr-ico{background:var(--gd);border-color:var(--gb);}
+.dr-item.cray-item .dr-ico{background:var(--cd);border-color:var(--cb);}
+.dr-item-lbl{font-size:12.5px;font-weight:600;color:#fff;}
+.dr-item-sub{font-size:10px;color:#444;margin-top:1px;font-family:var(--mono);}
+.dr-badge{font-size:9.5px;padding:2px 6px;border-radius:999px;font-weight:700;font-family:var(--mono);}
+.dr-badge.rd{background:var(--rd);color:var(--red);}
+.dr-badge.gn{background:var(--gd);color:var(--green);}
+.dr-badge.am{background:var(--ad);color:var(--amber);}
+.dr-div{height:1px;background:var(--border);margin:4px 10px;}
+.dr-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border);display:flex;gap:6px;}
+.dr-fbt{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:#555;font-size:11.5px;font-weight:600;font-family:var(--ui);cursor:pointer;text-align:center;}
+.dr-fbt.danger{color:var(--red);}
+
+/* ═══════ ORDER MODAL ═══════ */
+.mov{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:300;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s;}
+.mov.open{opacity:1;pointer-events:all;}
+.ms{width:100%;background:var(--bg1);border-radius:20px 20px 0 0;border-top:1px solid var(--border2);padding:16px 16px 26px;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.mov.open .ms{transform:translateY(0);}
+.mpill{width:34px;height:4px;background:var(--bg3);border-radius:2px;margin:0 auto 15px;}
+.mt{font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;}
+.msub{font-size:11px;color:#444;font-family:var(--mono);margin-bottom:14px;}
+.mrows{display:flex;flex-direction:column;gap:7px;margin-bottom:11px;}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;background:var(--bg2);border-radius:7px;font-size:12.5px;}
+.mk{color:#555;}
+.mv{font-family:var(--mono);font-weight:600;color:#fff;}
+.mv.up{color:var(--green);}
+.mv.dn{color:var(--red);}
+.mcheck{padding:8px 11px;background:var(--gd);border:1px solid var(--gb);border-radius:7px;font-size:11px;color:var(--green);font-family:var(--mono);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.mbtns{display:flex;gap:8px;}
+.mbtn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);color:#fff;font-size:13.5px;font-weight:700;font-family:var(--ui);cursor:pointer;text-align:center;}
+.mbtn:active{transform:scale(.97);}
+.mbtn.primary{background:var(--green);color:#000;border-color:var(--green);}
+
+/* Toast */
+.toast{position:absolute;top:60px;left:50%;transform:translateX(-50%) translateY(-10px);background:var(--bg2);border:1px solid var(--green);border-radius:8px;padding:7px 15px;font-size:11.5px;color:var(--green);font-weight:600;z-index:400;opacity:0;transition:all .26s;white-space:nowrap;pointer-events:none;font-family:var(--mono);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ═══════ RIGHT PANEL ═══════ */
+.rp{width:300px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;}
+.rp-card{background:#0f1318;border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:13px 15px;}
+.rp-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#333;font-family:var(--mono);margin-bottom:9px;display:flex;align-items:center;gap:5px;}
+.rp-dot{width:5px;height:5px;border-radius:50%;}
+.rp-body{font-size:12.5px;color:#666;line-height:1.7;}
+.rp-body b{color:#aaa;}
+.rp-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-size:10.5px;font-weight:700;font-family:var(--mono);margin-top:6px;}
+.rp-tag.green{background:var(--gd);color:var(--green);}
+.rp-tag.amber{background:var(--ad);color:var(--amber);}
+.rp-tag.red{background:var(--rd);color:var(--red);}
+
+@media(max-width:900px){.rp{display:none;}.phone-wrap{justify-content:center;}}
+
+/* Tooltip hover for buttons */
+div:hover > .tip { display:block !important; }
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--cyan);cursor:pointer;box-shadow:0 0 5px rgba(0,229,195,.4);
+}
+</style>
+</head>
+<body>
+
+<div class="demo-header">
+  <div class="demo-logo"><span></span>AIVORA</div>
+  <div class="demo-meta">高保真交互原型 v3 · 对照现有 UI</div>
+  <div class="demo-badge">Mobile v3</div>
+</div>
+
+<div class="page-selector">
+  <div class="ps-btn cray active" id="tab-chat" onclick="switchPage('chat',this)">🦞 小龙虾</div>
+  <div class="ps-btn" id="tab-market" onclick="switchPage('market',this)">Market</div>
+  <div class="ps-btn" id="tab-futures" onclick="switchPage('futures',this)">Futures</div>
+  <div class="ps-btn" id="tab-spot" onclick="switchPage('spot',this)">Spot</div>
+  <div class="ps-btn" id="tab-assets" onclick="switchPage('assets',this)">Assets</div>
+  <div class="ps-btn" id="tab-order" onclick="openModal()">⚡ 下单确认</div>
+</div>
+
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- Status bar -->
+  <div class="sb">
+    <span class="sb-time" id="clk">9:41</span>
+    <div class="sb-icons">
+      <svg width="15" height="10" viewBox="0 0 15 10" fill="white"><rect x="0" y="3.5" width="2.5" height="6.5" rx=".8"/><rect x="3.8" y="2.2" width="2.5" height="7.8" rx=".8"/><rect x="7.6" y=".5" width="2.5" height="9.5" rx=".8"/><rect x="11.4" y="0" width="2.5" height="7" rx=".8" opacity=".35"/></svg>
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="white"><path d="M7 1.8c2 0 3.8.9 5 2.3l1.3-1.3A8 8 0 007 0 8 8 0 00.7 2.8L2 4.1A6 6 0 017 1.8z"/><path d="M7 4.5c1.3 0 2.4.5 3.2 1.4l1.3-1.4A6 6 0 007 2.8a6 6 0 00-4.5 1.7l1.3 1.4A4 4 0 017 4.5z"/><circle cx="7" cy="8.3" r="1.7"/></svg>
+      <svg width="24" height="10" viewBox="0 0 24 10" fill="none"><rect x=".5" y=".5" width="20" height="9" rx="1.8" stroke="white" stroke-opacity=".3"/><rect x="1.5" y="1.5" width="16" height="7" rx="1.2" fill="white"/><path d="M22 3.3v3.4a1.3 1.3 0 000-3.4z" fill="white" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- Top nav -->
+  <div class="topnav">
+    <div class="tn-l">
+      <div class="hbtn" onclick="openDrawer()"><div class="hl"></div><div class="hl"></div><div class="hl" style="width:9px"></div></div>
+      <div class="logo-w"><div class="logo-m"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 12L5 7L8 10L11 4L14 8" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="logo-t">AIVORA</span></div>
+    </div>
+    <div class="tn-r">
+      <div class="bal-c" id="balChip">$12,840</div>
+      <div class="notif-b" onclick="doNotif()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="npip" id="npip"></div></div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <div class="ti"><span class="ts">BTC</span><span class="tp" id="btcTk">$72,340</span><span class="tc up">+2.1%</span></div>
+      <div class="ti"><span class="ts">ETH</span><span class="tp">$3,421</span><span class="tc up">+1.8%</span></div>
+      <div class="ti"><span class="ts">SOL</span><span class="tp">$178.4</span><span class="tc dn">-0.4%</span></div>
+      <div class="ti"><span class="ts">BNB</span><span class="tp">$604</span><span class="tc dn">-0.3%</span></div>
+      <div class="ti"><span class="ts">LINK</span><span class="tp">$18.7</span><span class="tc up">+3.2%</span></div>
+      <div class="ti"><span class="ts">BTC</span><span class="tp">$72,340</span><span class="tc up">+2.1%</span></div>
+      <div class="ti"><span class="ts">ETH</span><span class="tp">$3,421</span><span class="tc up">+1.8%</span></div>
+      <div class="ti"><span class="ts">SOL</span><span class="tp">$178.4</span><span class="tc dn">-0.4%</span></div>
+      <div class="ti"><span class="ts">BNB</span><span class="tp">$604</span><span class="tc dn">-0.3%</span></div>
+      <div class="ti"><span class="ts">LINK</span><span class="tp">$18.7</span><span class="tc up">+3.2%</span></div>
+    </div>
+  </div>
+
+  <div class="pages">
+
+  <!-- ① 小龙虾 -->
+  <div class="page active" id="page-chat">
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="cray-hdr">
+        <div class="cray-av">🦞<div class="cpulse"></div></div>
+        <div><div class="cray-name">小龙虾 AI</div><div class="cray-sub">Aivora · 实时分析中</div></div>
+        <div class="o-dot"></div>
+      </div>
+      <div class="msg ai">
+        <div class="mwho">🦞 小龙虾</div>
+        <div class="bbl">嗨 Alex，账户扫描完成 👋<br><br>发现 <span class="warn">2 个风险预警</span>：<br>① <b>BTC 仓位占 47%</b>，超出上限<br>② <b>100x 杠杆</b>，强平距离仅 17%
+          <div class="risk-c">
+            <div class="risk-ct">⚠ 账户风险 74% — 偏高</div>
+            <div class="rrow"><div class="rrt"><span class="rrk">BTC</span><span class="rrv rd">47%</span></div><div class="rbar"><div class="rbf rd" style="width:47%"></div></div></div>
+            <div class="rrow"><div class="rrt"><span class="rrk">ETH</span><span class="rrv am">18%</span></div><div class="rbar"><div class="rbf am" style="width:18%"></div></div></div>
+            <div class="rrow"><div class="rrt"><span class="rrk">SOL</span><span class="rrv gn">9%</span></div><div class="rbar"><div class="rbf gn" style="width:9%"></div></div></div>
+          </div>
+        </div>
+        <div class="macts">
+          <div style="position:relative;display:inline-flex;">
+            <button class="abtn danger" onclick="sendAI('帮我生成减仓方案')">减仓方案</button>
+            <div style="display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(255,59,92,.3);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#94a3b8;line-height:1.6;width:210px;z-index:500;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.6);" class="tip">AI 生成具体减仓步骤方案（Step 1/2/3），包含减多少%、释放多少风险敞口、执行顺序</div>
+          </div>
+          <div style="position:relative;display:inline-flex;">
+            <button class="abtn" onclick="sendAI('降低BTC杠杆')">降杠杆</button>
+            <div style="display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(0,229,195,.2);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#94a3b8;line-height:1.6;width:220px;z-index:500;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.6);" class="tip">AI 建议将 BTC 杠杆从 100x 降至安全水位，显示降杠杆前后的强平价对比</div>
+          </div>
+        </div>
+      </div>
+      <div class="msg ai">
+        <div class="mwho">🦞 小龙虾</div>
+        <div class="bbl">检测到 <span class="hi">1 个高分机会</span>，Trade Score 82：
+          <div class="tpc">
+            <div class="tpc-hdr"><span class="tpc-pair">ETH / USDT</span><span class="dtag long">LONG ↑</span></div>
+            <div class="tpc-rows">
+              <div class="trow"><span class="tk">入场</span><span class="tv">$3,420–$3,445</span></div>
+              <div class="trow"><span class="tk">止损</span><span class="tv dn">$3,310 (-3.2%)</span></div>
+              <div class="trow"><span class="tk">止盈 T1</span><span class="tv up">$3,680 (+7%)</span></div>
+              <div class="trow"><span class="tk">仓位</span><span class="tv">8.2% · $1,053</span></div>
+              <div class="trow"><span class="tk">R 值</span><span class="tv up">2.4R ✓</span></div>
+            </div>
+            <div class="score-w"><div class="score-t"><span class="sl">Trade Score</span><span class="sn">82 / 100</span></div><div class="str"><div class="sf" style="width:82%"></div></div></div>
+          </div>
+        </div>
+        <!-- 设置 编辑面板 -->
+        <div id="editPanel" style="display:none;margin:8px 13px 0;padding:12px 13px;background:#080c12;border:1px solid rgba(0,229,195,.28);border-radius:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:11px;display:flex;align-items:center;gap:5px;">
+            ✏️ 设置参数
+            <span style="font-size:10px;font-weight:400;color:var(--text2)">— 调整后 AI 实时重算所有数据</span>
+          </div>
+          <!-- 止损滑条 -->
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;">
+              <span style="color:var(--text1)">止损价 <span style="color:var(--text2);font-size:10px">（AI 默认 1.5×ATR=$3,310，可调整）</span></span>
+              <span style="font-family:var(--mono);color:var(--red);font-weight:700;" id="slVal">$3,310</span>
+            </div>
+            <input type="range" id="slRange" min="3200" max="3410" value="3310" step="5"
+              style="width:100%;height:3.5px;-webkit-appearance:none;background:#1e293b;border-radius:2px;outline:none;"
+              oninput="recalcPlan()">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);font-family:var(--mono);margin-top:3px;">
+              <span>$3,200 宽止损</span><span>$3,410 紧止损</span>
+            </div>
+          </div>
+          <!-- 仓位滑条 -->
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;">
+              <span style="color:var(--text1)">单笔风险 <span style="color:var(--text2);font-size:10px">（占账户净值 $12,840）</span></span>
+              <span style="font-family:var(--mono);color:var(--green);font-weight:700;" id="riskPct">2.0%</span>
+            </div>
+            <input type="range" id="riskRange" min="1" max="10" value="2" step="0.5"
+              style="width:100%;height:3.5px;-webkit-appearance:none;background:#1e293b;border-radius:2px;outline:none;"
+              oninput="recalcPlan()">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);font-family:var(--mono);margin-top:3px;">
+              <span>1% 保守</span><span>10% 激进</span>
+            </div>
+          </div>
+          <!-- 实时计算结果 -->
+          <div style="padding:9px 11px;background:#0a0d12;border-radius:8px;border:1px solid rgba(255,255,255,.07);margin-bottom:10px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text2);font-family:var(--mono);margin-bottom:7px;letter-spacing:.5px;">实时计算结果</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div style="font-size:12px;"><span style="color:var(--text2)">止损距离 </span><span id="calcSLDist" style="font-family:var(--mono);color:var(--red);font-weight:600;">$110</span></div>
+              <div style="font-size:12px;"><span style="color:var(--text2)">建议仓位 </span><span id="calcSize" style="font-family:var(--mono);color:#fff;font-weight:600;">$1,053</span></div>
+              <div style="font-size:12px;"><span style="color:var(--text2)">最大亏损 </span><span id="calcLoss" style="font-family:var(--mono);color:var(--red);font-weight:600;">-$33.7</span></div>
+              <div style="font-size:12px;"><span style="color:var(--text2)">R 值 </span><span id="calcR" style="font-family:var(--mono);font-weight:700;color:var(--green);">2.4R ✓</span></div>
+            </div>
+            <div id="rWarning" style="display:none;margin-top:7px;padding:5px 8px;background:rgba(255,59,92,.12);border-radius:5px;font-size:11px;color:var(--red);font-weight:700;">⚠ R 值低于 1.2，盈亏比过低，不建议执行</div>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <button class="abtn primary" style="flex:1;padding:9px;" onclick="applyEdit()">✓ 应用修改</button>
+            <button class="abtn" style="padding:9px 14px;" onclick="cancelEdit()">取消</button>
+          </div>
+        </div>
+        <!-- 按钮组 带 tooltip -->
+        <div class="macts" style="margin-top:8px;padding:0 13px 12px;">
+          <div style="position:relative;display:inline-flex;">
+            <button class="abtn primary" onclick="openModal()">一键开多</button>
+            <div style="display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(0,229,195,.25);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#94a3b8;line-height:1.6;width:210px;z-index:500;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.6);" class="tip">触发下单确认弹窗，展示完整参数 + 风控校验。用户必须点「确认下单」才真正提交，AI 不会自动执行。</div>
+          </div>
+          <div style="position:relative;display:inline-flex;">
+            <button class="abtn" id="editBtn" onclick="toggleEdit()">设置</button>
+            <div style="display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(0,229,195,.25);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#94a3b8;line-height:1.6;width:220px;z-index:500;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.6);" class="tip">修改 AI 生成的止损价和仓位大小。调整后 R 值和最大亏损实时重算。R 值 &lt; 1.2 时禁止下单。</div>
+          </div>
+          <div style="position:relative;display:inline-flex;">
+            <button class="abtn" onclick="sendAI('为什么做多ETH？解释分析逻辑')">分析</button>
+            <div style="display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(0,229,195,.25);border-radius:8px;padding:8px 11px;font-size:11.5px;color:#94a3b8;line-height:1.6;width:210px;z-index:500;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.6);" class="tip">AI 解释这笔计划的推理逻辑：趋势方向 + 支撑结构 + 资金信号 + Trade Score 各维度得分</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-btm">
+      <div class="chips-r">
+        <div class="chip" onclick="sendAI('分析我的坏习惯')">🔍 坏习惯</div>
+        <div class="chip" onclick="sendAI('BTC结构分析')">₿ BTC结构</div>
+        <div class="chip" onclick="sendAI('风险再平衡')">⚖️ 再平衡</div>
+        <div class="chip" onclick="sendAI('今日交易计划')">📋 今日计划</div>
+        <div class="chip" onclick="sendAI('什么是小龙虾AI')">🦞 关于我</div>
+      </div>
+      <div class="kk-p" id="kkp">
+        <div class="kk-title">快捷入口</div>
+        <div class="kk-grid">
+          <div class="kk-item" onclick="go('market');closeKK()"><div class="kk-icon c1">📊</div><div class="kk-lb">行情</div></div>
+          <div class="kk-item" onclick="go('futures');closeKK()"><div class="kk-icon c2">📈</div><div class="kk-lb">合约</div></div>
+          <div class="kk-item" onclick="go('spot');closeKK()"><div class="kk-icon c3">💱</div><div class="kk-lb">现货</div></div>
+          <div class="kk-item" onclick="go('assets');closeKK()"><div class="kk-icon c4">💼</div><div class="kk-lb">资产</div></div>
+          <div class="kk-item" onclick="sendAI('交易计划');closeKK()"><div class="kk-icon c5">🦞</div><div class="kk-lb">小龙虾</div></div>
+          <div class="kk-item" onclick="sendAI('坏习惯分析');closeKK()"><div class="kk-icon c6">🔍</div><div class="kk-lb">习惯分析</div></div>
+          <div class="kk-item" onclick="sendAI('风险再平衡');closeKK()"><div class="kk-icon c7">⚖️</div><div class="kk-lb">风险平衡</div></div>
+          <div class="kk-item" onclick="sendAI('KOL跟单');closeKK()"><div class="kk-icon c8">👑</div><div class="kk-lb">KOL跟单</div></div>
+          <div class="kk-item" onclick="sendAI('AI收益榜');closeKK()"><div class="kk-icon c9">🏆</div><div class="kk-lb">收益榜</div></div>
+          <div class="kk-item" onclick="showToast('跳转充值');closeKK()"><div class="kk-icon c10">💰</div><div class="kk-lb">充值</div></div>
+        </div>
+      </div>
+      <div class="inp-r">
+        <div class="plus-b" id="plusB" onclick="toggleKK()">+</div>
+        <input class="inp-f" id="chatInp" placeholder="问小龙虾任何问题..." onkeydown="if(event.key==='Enter')sendFromInp()">
+        <button class="snd-b" onclick="sendFromInp()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② Market (matching screenshot style) -->
+  <div class="page" id="page-market">
+    <div class="mkt-search">
+      <div class="mkt-search-bar">
+        <div class="mkt-search-input">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input placeholder="Search" readonly>
+        </div>
+        <div class="mkt-more-btn">···</div>
+      </div>
+    </div>
+    <div class="mkt-tabs flex-shrink-0" style="display:flex;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <div class="mkt-tab active">Favorites</div>
+      <div class="mkt-tab">Futures</div>
+      <div class="mkt-tab">Spot</div>
+    </div>
+    <div class="mkt-sub-row">
+      <div class="mkt-sub-btns">
+        <div class="mkt-sub-btn active">Futures</div>
+        <div class="mkt-sub-btn">Spot</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span style="color:#555;font-size:13px;">|</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#f0b900" stroke="#f0b900" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span style="color:#555;font-size:9px;">▾</span>
+      </div>
+    </div>
+    <div class="mkt-star-row">
+      <div class="mkt-star active">⭐</div>
+      <div class="mkt-star" style="color:#f0b900">★</div>
+      <div class="mkt-star" style="color:#2ecc71">★</div>
+      <div style="margin-left:auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+    </div>
+    <div class="mkt-sort">
+      <div class="mkt-sort-col">Coin Pair <div class="sort-arrows"><span>▲</span><span>▼</span></div> /Turnover <div class="sort-arrows"><span>▲</span><span>▼</span></div></div>
+      <div class="mkt-sort-col">Latest Price <div class="sort-arrows"><span>▲</span><span>▼</span></div></div>
+      <div class="mkt-sort-col">24h Change <div class="sort-arrows"><span>▲</span><span>▼</span></div></div>
+    </div>
+    <div class="scr">
+      <div class="mkt-rows">
+        <!-- ETH -->
+        <div class="mkt-row" onclick="go('futures');sendAI('ETH做多计划')">
+          <div class="mkt-row-l">
+            <div class="mkt-row-pair">ETHUSDT <span class="perp-tag">Perp</span></div>
+            <div class="mkt-row-vol"><span class="star-icon g">★</span> 732.02M USDT</div>
+          </div>
+          <div class="mkt-row-m">
+            <div class="mkt-row-price">3,421.00</div>
+            <div class="mkt-row-usd">$3,420.98</div>
+          </div>
+          <div class="mkt-row-r"><div class="chg-badge up">+1.82%</div></div>
+        </div>
+        <div class="ai-score-strip">
+          <span class="ai-score-label">🤖 Score 82 · LONG · R=2.4</span>
+          <div class="ai-score-bar-mini"><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg a"></div></div>
+        </div>
+        <!-- PYTH -->
+        <div class="mkt-row">
+          <div class="mkt-row-l">
+            <div class="mkt-row-pair">PYTHUSDT <span class="perp-tag">Perp</span></div>
+            <div class="mkt-row-vol"><span class="star-icon y">★</span> 547.23K USDT</div>
+          </div>
+          <div class="mkt-row-m">
+            <div class="mkt-row-price">0.04554</div>
+            <div class="mkt-row-usd">$0.04553</div>
+          </div>
+          <div class="mkt-row-r"><div class="chg-badge dn">-8.79%</div></div>
+        </div>
+        <div class="ai-blocked-strip">🤖 AI Score 34 — 信号不足，不建议交易</div>
+        <!-- TAO -->
+        <div class="mkt-row">
+          <div class="mkt-row-l">
+            <div class="mkt-row-pair">TAOUSDT <span class="perp-tag">Perp</span></div>
+            <div class="mkt-row-vol"><span class="star-icon y">★</span> 16.21M USDT</div>
+          </div>
+          <div class="mkt-row-m">
+            <div class="mkt-row-price">250.85</div>
+            <div class="mkt-row-usd">$250.84</div>
+          </div>
+          <div class="mkt-row-r"><div class="chg-badge dn">-9.07%</div></div>
+        </div>
+        <div class="ai-score-strip">
+          <span class="ai-score-label">🤖 Score 71 · SHORT · R=2.1</span>
+          <div class="ai-score-bar-mini"><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg a"></div><div class="ai-score-seg"></div></div>
+        </div>
+        <!-- SAND -->
+        <div class="mkt-row">
+          <div class="mkt-row-l">
+            <div class="mkt-row-pair">SANDUSDT <span class="perp-tag">Perp</span></div>
+            <div class="mkt-row-vol"><span class="star-icon y">★</span> 1.23M USDT</div>
+          </div>
+          <div class="mkt-row-m">
+            <div class="mkt-row-price">0.08262</div>
+            <div class="mkt-row-usd">$0.08261</div>
+          </div>
+          <div class="mkt-row-r"><div class="chg-badge dn">-8.08%</div></div>
+        </div>
+        <div class="ai-blocked-strip">🤖 AI Score 42 — 信号不足，不建议交易</div>
+        <!-- NEO -->
+        <div class="mkt-row">
+          <div class="mkt-row-l">
+            <div class="mkt-row-pair">NEOUSDT <span class="perp-tag">Perp</span></div>
+            <div class="mkt-row-vol"><span class="star-icon y">★</span> 856.11K USDT</div>
+          </div>
+          <div class="mkt-row-m">
+            <div class="mkt-row-price">2.837</div>
+            <div class="mkt-row-usd">$2.836</div>
+          </div>
+          <div class="mkt-row-r"><div class="chg-badge up" style="background:var(--green);color:#000">+0.24%</div></div>
+        </div>
+        <div class="ai-score-strip">
+          <span class="ai-score-label">🤖 Score 68 · LONG · R=1.9</span>
+          <div class="ai-score-bar-mini"><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg g"></div><div class="ai-score-seg a"></div><div class="ai-score-seg"></div></div>
+        </div>
+        <!-- BTC -->
+        <div class="mkt-row">
+          <div class="mkt-row-l">
+            <div class="mkt-row-pair">BTCUSDT <span class="perp-tag">Perp</span></div>
+            <div class="mkt-row-vol"><span class="star-icon y">★</span> 752.31M USDT</div>
+          </div>
+          <div class="mkt-row-m">
+            <div class="mkt-row-price" id="btcMktPx">69,942.7</div>
+            <div class="mkt-row-usd" id="btcMktUsd">$69,942.0</div>
+          </div>
+          <div class="mkt-row-r"><div class="chg-badge dn">-5.50%</div></div>
+        </div>
+        <div class="ai-blocked-strip">🤖 AI Score 34 — 信号不足，不建议交易</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ Futures (matching screenshots) -->
+  <div class="page" id="page-futures">
+    <div class="fut-header">
+      <span class="fut-tab active">USDT-M</span>
+      <span class="fut-tab-sep">·</span>
+      <span class="fut-tab">USDC-M</span>
+      <span class="fut-tab-sep">·</span>
+      <span class="fut-tab">Copy</span>
+    </div>
+    <div class="fut-pair-row">
+      <div class="fut-pair">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        ETHUSDT <span class="perp-tag">Perp</span>
+        <span class="fut-pct">-7.02%</span>
+      </div>
+      <div class="fut-icons">
+        <div class="aiva-btn" onclick="sendAI('分析ETH合约持仓风险');go('chat')">
+          <span>🤖</span>AIVA
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span style="color:#444;font-size:18px;">···</span>
+      </div>
+    </div>
+    <!-- AI suggest strip -->
+    <div class="ai-suggest-bar">
+      <div class="ai-suggest-txt">🦞 小龙虾：ETH Score 82，建议做多</div>
+      <div class="ai-suggest-btn" onclick="sendAI('ETH完整交易计划');go('chat')">查看计划</div>
+    </div>
+    <div class="fut-body" style="flex:1;overflow:hidden;display:flex;">
+      <!-- Order book -->
+      <div class="ob">
+        <div class="ob-header"><span class="ob-h">Price (USDT)</span><span class="ob-h">Amount (ETH)</span></div>
+        <div style="flex:1;overflow:hidden;">
+          <div class="ob-price-row"><span class="ob-price bid">2,159.01</span><span class="ob-size">294.78</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,159.00</span><span class="ob-size">10.45</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,158.98</span><span class="ob-size">334.69</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,158.96</span><span class="ob-size">349.22</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,158.93</span><span class="ob-size">327.32</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,158.91</span><span class="ob-size">171.73</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,158.88</span><span class="ob-size">178.44</span></div>
+          <div class="ob-price-row"><span class="ob-price bid">2,158.86</span><span class="ob-size">835.39</span></div>
+          <div class="ob-mid"><span class="ob-last">2,158.87</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.85</span><span class="ob-size">519.41</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.83</span><span class="ob-size">197.98</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.80</span><span class="ob-size">192.10</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.78</span><span class="ob-size">355.13</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.75</span><span class="ob-size">363.12</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.73</span><span class="ob-size">348.31</span></div>
+          <div class="ob-price-row"><span class="ob-price ask">2,158.70</span><span class="ob-size">333.50</span></div>
+        </div>
+        <div style="padding:4px 8px;border-top:1px solid var(--border);display:flex;gap:4px;align-items:center;">
+          <div style="padding:3px 7px;background:var(--bg3);border-radius:4px;font-size:10.5px;color:#888;font-family:var(--mono);">0.01 ▾</div>
+          <div style="width:16px;height:14px;display:flex;gap:2px;align-items:center;margin-left:auto;"><div style="width:3px;height:8px;background:#333;border-radius:1px;"></div><div style="width:3px;height:12px;background:#555;border-radius:1px;"></div></div>
+        </div>
+      </div>
+      <!-- Order form -->
+      <div class="of">
+        <div class="of-funding">Funding Rate/8H<br>0.00127% / 07:01:06</div>
+        <div class="of-seg-row">
+          <div class="of-seg active" style="background:var(--bg3);color:#fff;border-color:var(--border2);">Isolated</div>
+          <div class="of-seg" style="color:var(--red);">50X</div>
+          <div class="of-seg" style="color:var(--red);">50X</div>
+        </div>
+        <div class="of-row">
+          <div class="of-btn open" style="flex:1;">Open</div>
+          <div class="of-btn close" style="flex:1;margin-left:6px;">Close</div>
+        </div>
+        <div class="of-avail"><span>Available</span><span>2,291.162 USDT ⇄</span></div>
+        <div class="of-type"><span>① Limit Order</span><span class="arrow">▾</span></div>
+        <div style="display:flex;gap:5px;">
+          <div class="of-input" style="flex:1;"><div class="of-input-label">BBO optimal price</div></div>
+          <div class="of-bbo">BBO</div>
+        </div>
+        <div class="of-input"><div class="of-input-label">ETH</div><div class="of-input-val">5</div><div style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:#444;">Amount ▾</div></div>
+        <div class="of-slider"><div class="of-slider-track"><div class="of-slider-fill"></div><div class="of-dot"></div></div></div>
+        <div class="of-tpsl">
+          <input type="checkbox"> <span>TP/SL</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="of-can-open">Can Open <span>53.06 ETH</span><br>Margin <span>215.886 USDT</span><br>Est Liq Price <span>2,125.03 USDT</span></div>
+        <div class="buy-long-btn" onclick="openModal()">Buy Long<br><span style="font-size:11px;opacity:.7;">≈10794.30 USDT</span></div>
+        <div style="height:6px;"></div>
+        <div class="of-can-open">Can Open <span>53.06 ETH</span><br>Margin <span>215.885 USDT</span><br>Est Liq Price <span>2,192.38 USDT</span></div>
+        <div class="sell-short-btn" style="margin-top:4px;" onclick="openModal()">Sell Short<br><span style="font-size:11px;opacity:.7;">≈10794.25 USDT</span></div>
+      </div>
+    </div>
+    <!-- Position tabs -->
+    <div class="pos-tabs">
+      <div class="pos-tab active">Position <span class="pos-tab-count">(1)</span></div>
+      <div class="pos-tab">Open Orders <span class="pos-tab-count">(0)</span></div>
+      <div class="pos-tab">Assets</div>
+    </div>
+    <div class="pos-content">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:#555;">All <span style="font-size:9px;">▾</span></div>
+        <div class="close-all-btn" style="float:none;">Close All</div>
+      </div>
+      <div class="pos-card-sm">
+        <div class="pc-top">
+          <div class="pc-price-row">
+            <span class="pc-price">2,158.87</span>
+            <span class="pc-pct">-7.01%</span>
+            <div class="pc-bars"><div class="pc-bar on"></div><div class="pc-bar on"></div><div class="pc-bar on"></div><div class="pc-bar on"></div></div>
+          </div>
+          <div class="pc-actions">
+            <span class="pc-act" onclick="sendAI('BTC持仓调整建议');go('chat')">⚙</span>
+            <span class="pc-act">↗</span>
+          </div>
+        </div>
+        <div class="pc-tags">
+          <span class="ptag pair">ETHUSDT</span>
+          <span class="ptag long">Long</span>
+          <span class="ptag iso">Isolated</span>
+          <span class="ptag lev">50X</span>
+        </div>
+        <div style="font-size:10.5px;color:#444;margin-bottom:4px;">Unrealized PnL(USDT)</div>
+        <div class="pc-pnl-row">
+          <div class="pc-pnl-val">+4.950000</div>
+          <div style="text-align:right;"><div style="font-size:10px;color:#444;">Yield Rate</div><div class="pc-pnl-pct">+2.35%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ Spot (matching screenshot) -->
+  <div class="page" id="page-spot">
+    <div class="spot-header">
+      <div class="spot-pair">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+        BTC/USDT <span class="spot-pct">-5.37%</span>
+      </div>
+      <div class="spot-icons">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+    </div>
+    <!-- AI suggest strip for spot -->
+    <div class="ai-suggest-bar">
+      <div class="ai-suggest-txt">🦞 BTC Score 34，AI 不建议交易</div>
+      <div class="ai-suggest-btn" style="background:var(--amber);color:#000;" onclick="sendAI('推荐现货买入标的');go('chat')">看推荐</div>
+    </div>
+    <div class="spot-body">
+      <!-- Order book -->
+      <div class="ob" style="width:145px;">
+        <div class="ob-header"><span class="ob-h">Price (USDT)</span><span class="ob-h">Amount (BTC)</span></div>
+        <div style="flex:1;overflow:hidden;">
+          <div class="ob-price-row"><span class="ob-price bid" style="font-size:11px;">70,063.57</span><span class="ob-size">0.00420</span></div>
+          <div class="ob-price-row"><span class="ob-price bid" style="font-size:11px;">70,063.51</span><span class="ob-size">0.00662</span></div>
+          <div class="ob-price-row"><span class="ob-price bid" style="font-size:11px;">70,063.49</span><span class="ob-size">1.94710</span></div>
+          <div class="ob-price-row"><span class="ob-price bid" style="font-size:11px;">70,063.48</span><span class="ob-size">0.81399</span></div>
+          <div class="ob-price-row"><span class="ob-price bid" style="font-size:11px;">70,063.47</span><span class="ob-size">3.80805</span></div>
+          <div class="ob-price-row"><span class="ob-price bid" style="font-size:11px;">70,063.46</span><span class="ob-size">1.87510</span></div>
+          <div class="ob-mid"><span class="ob-last" style="font-size:14px;">70,063.46</span></div>
+          <div class="ob-price-row"><span class="ob-price ask" style="font-size:11px;">70,063.45</span><span class="ob-size">0.01381</span></div>
+          <div class="ob-price-row"><span class="ob-price ask" style="font-size:11px;">70,063.44</span><span class="ob-size">2.91857</span></div>
+          <div class="ob-price-row"><span class="ob-price ask" style="font-size:11px;">70,063.43</span><span class="ob-size">2.43424</span></div>
+          <div class="ob-price-row"><span class="ob-price ask" style="font-size:11px;">70,063.42</span><span class="ob-size">1.35722</span></div>
+          <div class="ob-price-row"><span class="ob-price ask" style="font-size:11px;">70,063.40</span><span class="ob-size">0.01092</span></div>
+          <div class="ob-price-row"><span class="ob-price ask" style="font-size:11px;">70,063.34</span><span class="ob-size">0.01687</span></div>
+        </div>
+        <div style="padding:4px 8px;border-top:1px solid var(--border);">
+          <div style="padding:2px 6px;background:var(--bg3);border-radius:4px;font-size:10px;color:#888;display:inline-block;font-family:var(--mono);">0.01 ▾</div>
+          <div style="float:right;width:14px;height:12px;display:flex;flex-direction:column;gap:1px;margin-top:1px;"><div style="width:14px;height:3px;background:#333;border-radius:1px;"></div><div style="width:14px;height:3px;background:#555;border-radius:1px;"></div></div>
+        </div>
+      </div>
+      <!-- Spot order form -->
+      <div class="spot-of">
+        <div class="spot-bs">
+          <div class="spot-bs-btn buy">Buy</div>
+          <div class="spot-bs-btn sell">Sell</div>
+        </div>
+        <div class="spot-of-avail"><span>Available</span><span>0.00 USDT ⇄</span></div>
+        <div class="of-type"><span style="font-size:12px;color:#888;">① Limit Order</span><span class="arrow">▾</span></div>
+        <div class="spot-price-input">
+          <div class="spot-price-label">Price(USDT)</div>
+          <div class="spot-price-val">70063.46</div>
+          <div class="spot-price-usd">≈$70,062.75</div>
+        </div>
+        <div class="spot-qty-input">
+          <span class="spot-qty-label">Filled Qty</span>
+          <span class="spot-qty-unit">BTC</span>
+        </div>
+        <div class="spot-slider"><div class="spot-slider-fill"></div><div class="spot-slider-dot"></div></div>
+        <div class="spot-amt"><span>Amount</span><span>USDT</span></div>
+        <div class="spot-fee-row"><span>Buyable</span><span>0.00000 BTC</span></div>
+        <div class="spot-fee-row"><span>Estimated Fee</span><span>0.00000000 BTC</span></div>
+        <div class="buy-btc-btn" onclick="openModal()">Buy BTC</div>
+      </div>
+    </div>
+    <div class="spot-order-tabs">
+      <div class="spot-otab active">Open Orders (0)</div>
+      <div class="spot-otab">Assets</div>
+    </div>
+    <div style="flex:1;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 14px;">
+        <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:#555;"><input type="checkbox" style="width:11px;height:11px;"> Current Pair Only</div>
+        <div style="padding:4px 9px;border-radius:5px;background:var(--bg2);border:1px solid var(--border);font-size:11px;color:#555;cursor:pointer;">Cancel</div>
+      </div>
+      <div class="spot-empty">
+        <div class="spot-empty-icon">🔍</div>
+        <div class="spot-empty-txt">No Data</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ Assets (matching screenshot) -->
+  <div class="page" id="page-assets">
+    <div class="assets-tabs">
+      <div class="at active">overview</div>
+      <div class="at">Spot</div>
+      <div class="at">Futures</div>
+      <div class="at">Copy</div>
+      <div class="at">Earn</div>
+      <div class="at">Card</div>
+    </div>
+    <div class="scr">
+      <div class="assets-total" style="position:relative;">
+        <div class="assets-total-lbl">Total Asset Valuation <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="assets-total-val">2,509.14 <span style="font-size:16px;color:#888;">USDT</span> <span style="font-size:11px;color:#555;">▾</span></div>
+        <div class="assets-total-usd">$2,509.11</div>
+        <div style="position:absolute;right:14px;top:14px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+      </div>
+      <div style="padding:0 14px;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <div class="assets-actions">
+          <div class="ast-action" onclick="showToast('跳转充值页')"><div class="ast-action-icon">⬇</div><div class="ast-action-lbl">Deposit</div></div>
+          <div class="ast-action" onclick="showToast('跳转提现页')"><div class="ast-action-icon">⬆</div><div class="ast-action-lbl">Withdraw</div></div>
+          <div class="ast-action" onclick="showToast('跳转划转页')"><div class="ast-action-icon">⇄</div><div class="ast-action-lbl">Transfer</div></div>
+          <div class="ast-action" onclick="showToast('查看交易历史')"><div class="ast-action-icon">📋</div><div class="ast-action-lbl" style="font-size:9.5px;">Transaction History</div></div>
+        </div>
+      </div>
+      <!-- AI Risk overlay (new) -->
+      <div style="margin:0 14px 10px;padding:10px 12px;background:rgba(255,149,0,.07);border:1px solid rgba(255,149,0,.2);border-radius:9px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="sendAI('帮我风险再平衡');go('chat')">
+        <div style="font-size:12px;color:var(--amber);">🦞 账户风险 74% · 小龙虾建议再平衡</div>
+        <div style="font-size:11px;color:var(--amber);font-family:var(--mono);">查看 →</div>
+      </div>
+      <div class="assets-dist-title">Asset Distribution</div>
+      <div class="assets-dist-bar">
+        <div class="dist-seg white"></div>
+        <div class="dist-seg teal"></div>
+        <div class="dist-seg orange"></div>
+      </div>
+      <div class="dist-labels">
+        <div class="dist-label-row"><div style="display:flex;align-items:center;gap:0"><div class="dist-dot" style="background:#fff"></div><span class="dist-name">Spot Account</span></div><span class="dist-val">≈¥1.22</span></div>
+        <div class="dist-label-row"><div style="display:flex;align-items:center;gap:0"><div class="dist-dot" style="background:var(--teal)"></div><span class="dist-name">Futures Account</span></div><span class="dist-val">≈¥2,507.91</span></div>
+        <div class="dist-label-row"><div style="display:flex;align-items:center;gap:0"><div class="dist-dot" style="background:var(--amber)"></div><span class="dist-name">Earn account</span></div><span class="dist-val">≈¥0.00</span></div>
+      </div>
+      <!-- USDT big card -->
+      <div class="assets-coin-big">
+        <div class="acb-top">
+          <div class="acb-coin"><div class="acb-icon usdt">₮</div><div><div class="acb-sym">USDT</div></div></div>
+          <div class="acb-bal">2,507.91</div>
+        </div>
+        <div class="acb-pct-row">
+          <div><div class="acb-usd">$2,507.88</div></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="acb-pct">99.95%</div>
+            <div class="acb-circle-btn"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <!-- Small coin grid -->
+      <div class="assets-coin-grid">
+        <div class="acg-card"><div class="acg-coin"><div class="acg-icon btc">₿</div><div class="acg-sym">BTC</div></div><div class="acg-bal">0.00000964</div><div class="acg-usd">$0.67</div><div class="acg-bot"><div class="acg-pct">0.02%</div><div class="acg-circle-btn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div></div>
+        <div class="acg-card"><div class="acg-coin"><div class="acg-icon eth">Ξ</div><div class="acg-sym">ETH</div></div><div class="acg-bal">0.00017035</div><div class="acg-usd">$0.36</div><div class="acg-bot"><div class="acg-pct">0.01%</div><div class="acg-circle-btn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div></div>
+        <div class="acg-card"><div class="acg-coin"><div class="acg-icon bnb">B</div><div class="acg-sym">BNB</div></div><div class="acg-bal">0.00027875</div><div class="acg-usd">$0.17</div><div class="acg-bot"><div class="acg-pct">0.00%</div><div class="acg-circle-btn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div></div>
+        <div class="acg-card"><div class="acg-coin"><div class="acg-icon bera">B</div><div class="acg-sym">BERA</div></div><div class="acg-bal">0.00800000</div><div class="acg-usd">$0.00</div><div class="acg-bot"><div class="acg-pct">0.00%</div><div class="acg-circle-btn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div></div>
+        <div class="acg-card"><div class="acg-coin"><div class="acg-icon apt">A</div><div class="acg-sym">APT</div></div><div class="acg-bal">0.00000000</div><div class="acg-usd">$0.00</div><div class="acg-bot"><div class="acg-pct">0.00%</div><div class="acg-circle-btn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div></div>
+        <div class="acg-card"><div class="acg-coin"><div class="acg-icon zil">Z</div><div class="acg-sym">ZIL</div></div><div class="acg-bal">0.00000000</div><div class="acg-usd">$0.00</div><div class="acg-bot"><div class="acg-pct">0.00%</div><div class="acg-circle-btn"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /pages -->
+
+  <!-- Drawer -->
+  <div class="dov" id="dov" onclick="closeDov(event)">
+    <div class="dr">
+      <div class="dr-head">
+        <div class="dr-user">
+          <div class="dr-av">AL</div>
+          <div><div class="dr-name">Arronlee</div><div class="dr-uid">UID · 10002160</div></div>
+          <div class="dr-vip">VIP 2</div>
+        </div>
+        <div class="dr-bals">
+          <div class="dr-bal"><div class="dr-bal-l">总资产</div><div class="dr-bal-v">$12,840</div></div>
+          <div class="dr-bal"><div class="dr-bal-l">今日收益</div><div class="dr-bal-v up">+$842</div></div>
+        </div>
+      </div>
+      <div class="dr-sec">
+        <div class="dr-sec-lbl">主导航</div>
+        <div class="dr-item cray-item active" id="dn-chat" onclick="drGo('chat')"><div class="dr-item-l"><div class="dr-ico">🦞</div><div><div class="dr-item-lbl">小龙虾 AI</div><div class="dr-item-sub">AI 交易助手</div></div></div></div>
+        <div class="dr-item" id="dn-market" onclick="drGo('market')"><div class="dr-item-l"><div class="dr-ico">📊</div><div><div class="dr-item-lbl">Market</div><div class="dr-item-sub">AI 评分行情</div></div></div><span class="dr-badge gn">3个机会</span></div>
+        <div class="dr-item" id="dn-futures" onclick="drGo('futures')"><div class="dr-item-l"><div class="dr-ico">📈</div><div><div class="dr-item-lbl">Futures</div><div class="dr-item-sub">持仓中</div></div></div><span class="dr-badge rd">风险偏高</span></div>
+        <div class="dr-item" id="dn-spot" onclick="drGo('spot')"><div class="dr-item-l"><div class="dr-ico">💱</div><div><div class="dr-item-lbl">Spot</div><div class="dr-item-sub">AI 推荐买入</div></div></div></div>
+        <div class="dr-item" id="dn-assets" onclick="drGo('assets')"><div class="dr-item-l"><div class="dr-ico">💼</div><div><div class="dr-item-lbl">Assets</div><div class="dr-item-sub">$12,840</div></div></div></div>
+      </div>
+      <div class="dr-div"></div>
+      <div class="dr-sec">
+        <div class="dr-sec-lbl">AI 功能</div>
+        <div class="dr-item" onclick="drGo('chat');setTimeout(()=>sendAI('账户健康扫描'),400)"><div class="dr-item-l"><div class="dr-ico">🧠</div><div><div class="dr-item-lbl">账户健康扫描</div><div class="dr-item-sub">实时风险检测</div></div></div><span class="dr-badge rd">!</span></div>
+        <div class="dr-item" onclick="drGo('chat');setTimeout(()=>sendAI('生成交易计划'),400)"><div class="dr-item-l"><div class="dr-ico">🎯</div><div><div class="dr-item-lbl">交易计划生成</div><div class="dr-item-sub">可执行方案</div></div></div></div>
+        <div class="dr-item" onclick="drGo('chat');setTimeout(()=>sendAI('坏习惯分析'),400)"><div class="dr-item-l"><div class="dr-ico">🔍</div><div><div class="dr-item-lbl">坏习惯分析</div><div class="dr-item-sub">30笔交易复盘</div></div></div><span class="dr-badge am">3项</span></div>
+        <div class="dr-item" onclick="drGo('chat');setTimeout(()=>sendAI('风险再平衡'),400)"><div class="dr-item-l"><div class="dr-ico">⚖️</div><div><div class="dr-item-lbl">风险再平衡</div><div class="dr-item-sub">优化资产配置</div></div></div></div>
+        <div class="dr-item" onclick="drGo('chat');setTimeout(()=>sendAI('KOL跟单'),400)"><div class="dr-item-l"><div class="dr-ico">👑</div><div><div class="dr-item-lbl">KOL 跟单</div><div class="dr-item-sub">复制顶级策略</div></div></div><span class="dr-badge gn">New</span></div>
+      </div>
+      <div class="dr-div"></div>
+      <div class="dr-sec">
+        <div class="dr-sec-lbl">账户</div>
+        <div class="dr-item"><div class="dr-item-l"><div class="dr-ico">🎫</div><div><div class="dr-item-lbl">Coupon Center</div></div></div></div>
+        <div class="dr-item"><div class="dr-item-l"><div class="dr-ico">🎁</div><div><div class="dr-item-lbl">Welfare Center</div></div></div></div>
+        <div class="dr-item"><div class="dr-item-l"><div class="dr-ico">📊</div><div><div class="dr-item-lbl">Invite</div></div></div></div>
+        <div class="dr-item"><div class="dr-item-l"><div class="dr-ico">👤</div><div><div class="dr-item-lbl">KYC</div></div></div></div>
+        <div class="dr-item"><div class="dr-item-l"><div class="dr-ico">🔒</div><div><div class="dr-item-lbl">Account Security</div></div></div></div>
+        <div class="dr-item"><div class="dr-item-l"><div class="dr-ico">⚙️</div><div><div class="dr-item-lbl">Settings</div></div></div></div>
+      </div>
+      <div class="dr-footer">
+        <div class="dr-fbt" onclick="closeDr()">邀请好友</div>
+        <div class="dr-fbt danger" onclick="closeDr();showToast('已退出')">退出登录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Confirm -->
+  <div class="mov" id="mov" onclick="closeMov(event)">
+    <div class="ms">
+      <div class="mpill"></div>
+      <div class="mt">确认下单</div>
+      <div class="msub">请仔细确认以下交易参数</div>
+      <div class="mrows">
+        <div class="mrow"><span class="mk">交易对</span><span class="mv">ETH / USDT</span></div>
+        <div class="mrow"><span class="mk">方向</span><span class="mv up">做多 LONG ↑</span></div>
+        <div class="mrow"><span class="mk">仓位</span><span class="mv">$1,053 (8.2%)</span></div>
+        <div class="mrow"><span class="mk">止损</span><span class="mv dn">$3,310</span></div>
+        <div class="mrow"><span class="mk">止盈</span><span class="mv up">$3,680</span></div>
+        <div class="mrow" style="background:rgba(255,59,92,.08);border:1px solid rgba(255,59,92,.2)"><span class="mk" style="color:var(--red)">最大亏损</span><span class="mv dn" style="font-size:15px">-$33.7</span></div>
+      </div>
+      <div class="mcheck">✓ 风控通过 · 单笔风险 0.26% &lt; 推荐型 10% 上限</div>
+      <div class="mbtns"><div class="mbtn" onclick="closeMov2()">取消</div><div class="mbtn primary" onclick="confirmOrd()">确认下单 →</div></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div><!-- /phone -->
+
+<!-- Right panel -->
+<div class="rp">
+  <div class="rp-card">
+    <div class="rp-title"><div class="rp-dot" style="background:var(--cray)"></div>AI 叠加层说明</div>
+    <div class="rp-body">
+      小龙虾页面是全新设计，其他页面基于<b>你们现有 UI</b> 微调叠加 AI 能力：<br><br>
+      <b>Market</b>：在每行价格对之间插入 AI Score 评分条，低分标注拦截原因。原有排序/筛选/收藏逻辑完全保留。<br><br>
+      <b>Futures</b>：保留原有 AIVA 按钮位置，下方新增小龙虾建议横条。原有挂单/深度图/持仓全保留。<br><br>
+      <b>Spot</b>：保留原有买卖表单，上方加一条 AI 建议横条。<br><br>
+      <b>Assets</b>：在原有分布图上方插入风险建议卡，其他完全保留。
+    </div>
+  </div>
+  <div class="rp-card">
+    <div class="rp-title"><div class="rp-dot" style="background:var(--green)"></div>交互演示路径</div>
+    <div class="rp-body">
+      <b>① 三横线</b> → 侧边抽屉（含 AI 功能区）<br>
+      <b>② 小龙虾</b> → AI 对话，可触发各类分析<br>
+      <b>③ Market</b> → 点任意交易对跳转合约页<br>
+      <b>④ Futures AIVA 按钮</b> → 触发 AI 分析持仓<br>
+      <b>⑤ Assets 风险卡</b> → 触发小龙虾再平衡方案<br>
+      <b>⑥ Buy Long / Buy BTC</b> → 下单确认弹窗
+    </div>
+    <div class="rp-tag green">所有页面均可交互</div>
+  </div>
+  <div class="rp-card">
+    <div class="rp-title"><div class="rp-dot" style="background:var(--amber)"></div>UI 调整范围</div>
+    <div class="rp-body">
+      现有功能 <b>零改动</b>：挂单表单、深度图、持仓卡片、资产分布、K线图入口<br><br>
+      <b>新增</b>：① Trade Score 评分条（Market 列表）② AIVA 小龙虾建议横条（合约/现货顶部）③ 风险建议卡（资产页）④ 侧边抽屉 AI 功能区
+    </div>
+    <div class="rp-tag amber">最小化改动，最大化 AI 价值</div>
+  </div>
+</div>
+</div>
+
+<script>
+function updateClk(){const n=new Date();document.getElementById('clk').textContent=n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();}
+updateClk();setInterval(updateClk,10000);
+
+function go(name){
+  const tabMap={chat:'tab-chat',market:'tab-market',futures:'tab-futures',spot:'tab-spot',assets:'tab-assets'};
+  switchPage(name,document.getElementById(tabMap[name]));
+}
+function switchPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ps-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  if(btn)btn.classList.add('active');
+  closeKK();
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function openDrawer(){document.getElementById('dov').classList.add('open');}
+function closeDr(){document.getElementById('dov').classList.remove('open');}
+function closeDov(e){if(e.target===document.getElementById('dov'))closeDr();}
+function drGo(name){go(name);closeDr();}
+
+let kkOpen=false;
+function toggleKK(){kkOpen=!kkOpen;document.getElementById('kkp').classList.toggle('open',kkOpen);document.getElementById('plusB').classList.toggle('open',kkOpen);}
+function closeKK(){kkOpen=false;document.getElementById('kkp').classList.remove('open');document.getElementById('plusB').classList.remove('open');}
+
+const chatEl=document.getElementById('chatMsgs');
+const replies=[
+  {t:`<b>AI 再平衡方案</b>：<div class="tpc"><div class="tpc-rows"><div class="trow"><span class="tk">Step 1</span><span class="tv dn">BTC 减仓 15%</span></div><div class="trow"><span class="tk">Step 2</span><span class="tv">BTC 杠杆 → 50x</span></div><div class="trow"><span class="tk">Step 3</span><span class="tv up">ETH 可加仓至 12%</span></div><div class="trow" style="margin-top:6px;padding-top:6px;border-top:1px solid #222"><span class="tk">新风险水平</span><span class="tv up">52% ↓ 安全</span></div></div></div>`,a:[{l:'一键执行',c:'primary',f:'openModal()'},{l:'自定义',f:'sendAI("自定义")'}]},
+  {t:`好的！<b>BTC 风险</b>是当前最优先任务，建议先处理再开新仓。`,a:[{l:'处理风险',c:'danger',f:'sendAI("减仓方案")'}]},
+  {t:`<b>ETH 做多计划</b>：<div class="tpc"><div class="tpc-hdr"><span class="tpc-pair">ETH / USDT</span><span class="dtag long">LONG ↑</span></div><div class="tpc-rows"><div class="trow"><span class="tk">入场</span><span class="tv">$3,420–$3,445</span></div><div class="trow"><span class="tk">止损 (1.5×ATR)</span><span class="tv dn">$3,310</span></div><div class="trow"><span class="tk">止盈</span><span class="tv up">$3,680</span></div><div class="trow"><span class="tk">R值</span><span class="tv up">2.4R ✓</span></div></div></div>`,a:[{l:'一键开多',c:'primary',f:'openModal()'},{l:'设置',f:'toggleEdit()'}]},
+  {t:`<b>AI 坏习惯分析</b>（30笔）：<div class="tpc" style="padding:8px 10px;"><div style="display:flex;gap:7px;padding:6px 0;border-bottom:1px solid #222;font-size:11px;"><div style="width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:3px;flex-shrink:0;"></div><div style="color:#888;"><b style="color:#fff">夜间交易</b>：1–4点胜率仅 32%</div></div><div style="display:flex;gap:7px;padding:6px 0;border-bottom:1px solid #222;font-size:11px;"><div style="width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:3px;flex-shrink:0;"></div><div style="color:#888;"><b style="color:#fff">追涨杀跌</b>：追单亏损率 68%</div></div><div style="display:flex;gap:7px;padding:6px 0;font-size:11px;"><div style="width:6px;height:6px;border-radius:50%;background:var(--amber);margin-top:3px;flex-shrink:0;"></div><div style="color:#888;"><b style="color:#fff">止盈太早</b>：损失 42% 潜在收益</div></div></div>`,a:[{l:'启用护盾',c:'primary',f:'showToast("纪律护盾已启用")'},{l:'完整报告',f:''}]},
+];
+let rIdx=0;
+
+function addMsg(role,html,acts){
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  const w=role==='ai'?'<div class="mwho">🦞 小龙虾</div>':'<div class="mwho" style="align-self:flex-end">You</div>';
+  let a='';
+  if(acts&&acts.length)a='<div class="macts">'+acts.map(x=>`<button class="abtn ${x.c||''}" onclick="${x.f||''}">${x.l}</button>`).join('')+'</div>';
+  d.innerHTML=w+`<div class="bbl">${html}</div>`+a;
+  chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;
+}
+function typing(){
+  const d=document.createElement('div');d.className='msg ai';d.id='typ';
+  d.innerHTML='<div class="mwho">🦞 小龙虾</div><div class="tybb"><div class="td"></div><div class="td"></div><div class="td"></div></div>';
+  chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;
+}
+function rmTyp(){const t=document.getElementById('typ');if(t)t.remove();}
+
+function sendAI(txt){
+  go('chat');
+  addMsg('user',txt,null);typing();
+  setTimeout(()=>{rmTyp();const r=replies[rIdx++%replies.length];addMsg('ai',r.t,r.a);},1000);
+}
+function sendFromInp(){
+  const i=document.getElementById('chatInp');const v=i.value.trim();
+  if(!v)return;i.value='';closeKK();sendAI(v);
+}
+
+function doNotif(){
+  document.getElementById('npip').style.display='none';go('chat');typing();
+  setTimeout(()=>{rmTyp();addMsg('ai',`<b>最新通知 (3)</b><br><br>🔴 BTC 100x 接近强平区间<br>📈 ETH 突破阻力，做多信号触发<br>✅ SOL 止损已触发 (-$63)`,
+    [{l:'处理BTC',c:'danger',f:'sendAI("BTC减仓")'},{l:'ETH机会',f:'sendAI("ETH计划")'}]);},700);
+}
+
+function openModal(){document.getElementById('mov').classList.add('open');}
+function closeMov2(){document.getElementById('mov').classList.remove('open');}
+function closeMov(e){if(e.target===document.getElementById('mov'))closeMov2();}
+function confirmOrd(){closeMov2();showToast('✓ ETH 订单已提交');setTimeout(()=>{addMsg('ai','订单提交成功 ✓<br>ETH LONG · $1,053 · 止损 $3,310',
+  [{l:'查看持仓',f:'go("futures")'}]);},300);}
+
+let btcBase=72340;
+setInterval(()=>{
+  btcBase+=(Math.random()-.48)*50;
+  const v=Math.round(btcBase).toLocaleString();
+  document.getElementById('btcTk').textContent='$'+v;
+  if(document.getElementById('btcMktPx'))document.getElementById('btcMktPx').textContent=v;
+  if(document.getElementById('btcMktUsd'))document.getElementById('btcMktUsd').textContent='$'+v;
+},3500);
+
+// ── 设置 逻辑 ──
+let editOpen = false;
+const ENTRY = 3432;  // 入场价中值
+const ATR   = 110;   // ATR14 模拟值
+const BALANCE = 12840; // 账户余额
+
+function toggleEdit(){
+  editOpen = !editOpen;
+  document.getElementById('editPanel').style.display = editOpen ? 'block' : 'none';
+  document.getElementById('editBtn').textContent = editOpen ? '收起' : '设置';
+  if(editOpen) recalcPlan();
+}
+function cancelEdit(){
+  editOpen = false;
+  document.getElementById('editPanel').style.display = 'none';
+  document.getElementById('editBtn').textContent = '设置';
+}
+function recalcPlan(){
+  const sl    = parseInt(document.getElementById('slRange').value);
+  const risk  = parseFloat(document.getElementById('riskRange').value);
+  const entry = ENTRY;
+
+  const slDist   = entry - sl;
+  const tp1      = entry + 2.5 * ATR;
+  const tp2      = entry + 4.0 * ATR;
+  const maxLoss  = BALANCE * risk / 100;
+  const sizeUSD  = maxLoss / slDist * entry;
+  const rRatio   = (2.5 * ATR) / slDist;
+  const slPct    = ((sl - entry) / entry * 100).toFixed(1);
+  const tp1Pct   = ((tp1 - entry) / entry * 100).toFixed(1);
+  const tp2Pct   = ((tp2 - entry) / entry * 100).toFixed(1);
+  const sizePct  = (sizeUSD / BALANCE * 100).toFixed(1);
+
+  // Update sliders labels
+  document.getElementById('slVal').textContent   = '$' + sl.toLocaleString();
+  document.getElementById('riskPct').textContent  = risk.toFixed(1) + '%';
+
+  // Update calc panel
+  document.getElementById('calcSLDist').textContent = '$' + slDist.toFixed(0);
+  document.getElementById('calcSize').textContent   = '$' + sizeUSD.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('calcLoss').textContent   = '-$' + maxLoss.toFixed(1);
+  const rEl = document.getElementById('calcR');
+  if(rRatio < 1.2){
+    rEl.textContent = rRatio.toFixed(2) + 'R ✗';
+    rEl.style.color = 'var(--red)';
+    document.getElementById('rWarning').style.display = 'block';
+  } else if(rRatio < 1.5){
+    rEl.textContent = rRatio.toFixed(2) + 'R ⚠';
+    rEl.style.color = 'var(--amber)';
+    document.getElementById('rWarning').style.display = 'none';
+  } else {
+    rEl.textContent = rRatio.toFixed(2) + 'R ✓';
+    rEl.style.color = 'var(--green)';
+    document.getElementById('rWarning').style.display = 'none';
+  }
+}
+function applyEdit(){
+  const sl    = parseInt(document.getElementById('slRange').value);
+  const risk  = parseFloat(document.getElementById('riskRange').value);
+  const entry = ENTRY;
+  const slDist   = entry - sl;
+  const tp1      = entry + 2.5 * ATR;
+  const tp2      = entry + 4.0 * ATR;
+  const maxLoss  = BALANCE * risk / 100;
+  const sizeUSD  = maxLoss / slDist * entry;
+  const rRatio   = (2.5 * ATR) / slDist;
+  const slPct    = ((sl - entry) / entry * 100).toFixed(1);
+  const tp1Pct   = ((tp1 - entry) / entry * 100).toFixed(1);
+  const tp2Pct   = ((tp2 - entry) / entry * 100).toFixed(1);
+  const sizePct  = (sizeUSD / BALANCE * 100).toFixed(1);
+
+  document.getElementById('slDisplay').textContent   = '$' + sl + ' (' + slPct + '%)';
+  document.getElementById('tp1Display').textContent  = '$' + tp1.toFixed(0) + ' (+' + tp1Pct + '%)';
+  document.getElementById('tp2Display').textContent  = '$' + tp2.toFixed(0) + ' (+' + tp2Pct + '%)';
+  document.getElementById('sizeDisplay').textContent = sizePct + '% · $' + sizeUSD.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('lossDisplay').textContent = '-$' + maxLoss.toFixed(1);
+  document.getElementById('rDisplay').textContent    = rRatio.toFixed(2) + (rRatio>=1.5?'R ✓':rRatio>=1.2?'R ⚠':'R ✗');
+  document.getElementById('rDisplay').style.color    = rRatio>=1.5?'var(--green)':rRatio>=1.2?'var(--amber)':'var(--red)';
+
+  cancelEdit();
+  showToast('✓ 参数已更新，风控重新校验通过');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aivora Dev Portal — 登录</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#070B10;--card:#0F1520;--card2:#161E2E;
+  --green:#00C896;--green2:#009E75;--gd:rgba(0,200,150,.12);--gb:rgba(0,200,150,.22);
+  --red:#FF4060;--rd:rgba(255,64,96,.12);
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --text0:#EEF3FB;--text1:#8A9AB5;--text2:#3D4F6A;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+}
+html,body{height:100%;font-family:var(--sans);}
+body{background:var(--bg);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+
+/* bg grid */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,150,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,200,150,.03) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;
+}
+
+.card{
+  width:100%;max-width:420px;
+  background:var(--card);border:1px solid var(--border2);border-radius:18px;
+  padding:40px 36px;position:relative;overflow:hidden;
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+}
+.card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:180px;height:180px;
+  background:radial-gradient(circle,rgba(0,200,150,.08),transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:30px;}
+.logo-mark{
+  width:36px;height:36px;background:var(--green);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:18px;height:18px;}
+.logo-text{font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:3px;color:var(--text0);}
+.logo-sub{font-size:11px;color:var(--text2);margin-left:4px;font-family:var(--mono);}
+
+h1{font-size:22px;font-weight:700;color:var(--text0);margin-bottom:6px;}
+.sub{font-size:13px;color:var(--text1);margin-bottom:28px;line-height:1.55;}
+
+/* Tabs */
+.tabs{display:flex;background:var(--card2);border-radius:10px;padding:3px;margin-bottom:24px;border:1px solid var(--border);}
+.tab{
+  flex:1;padding:8px;border-radius:8px;font-size:13px;font-weight:600;
+  color:var(--text1);cursor:pointer;text-align:center;transition:all .15s;
+}
+.tab.active{background:var(--green);color:#000;}
+
+/* Form */
+.field{margin-bottom:14px;}
+label{display:block;font-size:12px;font-weight:600;color:var(--text1);margin-bottom:5px;letter-spacing:.3px;}
+input{
+  width:100%;padding:11px 14px;background:var(--card2);
+  border:1px solid var(--border2);border-radius:10px;
+  color:var(--text0);font-size:14px;font-family:var(--sans);outline:none;
+  transition:border-color .15s;
+}
+input:focus{border-color:var(--green);}
+input::placeholder{color:var(--text2);}
+
+.btn{
+  width:100%;padding:13px;border-radius:10px;
+  background:var(--green);color:#000;font-size:14px;font-weight:700;
+  border:none;cursor:pointer;font-family:var(--sans);
+  transition:background .15s;margin-top:6px;
+}
+.btn:hover{background:var(--green2);}
+.btn:active{transform:scale(.98);}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.err{
+  padding:10px 13px;background:var(--rd);border:1px solid rgba(255,64,96,.25);
+  border-radius:8px;font-size:12.5px;color:var(--red);margin-bottom:14px;
+  display:none;
+}
+.err.show{display:block;}
+
+.hint{
+  text-align:center;font-size:12px;color:var(--text2);margin-top:18px;
+}
+.hint a{color:var(--green);cursor:pointer;text-decoration:none;}
+
+.loading-dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;
+  animation:ld .6s ease-in-out infinite alternate;margin:0 2px;
+}
+.loading-dot:nth-child(2){animation-delay:.15s;}
+.loading-dot:nth-child(3){animation-delay:.3s;}
+@keyframes ld{from{opacity:.2;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+
+/* nickname field only for register */
+#nicknameField{display:none;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none">
+        <path d="M2 12L5 7L8 10L11 4L14 8" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">AIVORA</div>
+    </div>
+    <div class="logo-sub">Dev Portal</div>
+  </div>
+
+  <h1 id="formTitle">欢迎回来</h1>
+  <p class="sub" id="formSub">登录后可访问完整产品与技术文档，并参与团队评论协作。</p>
+
+  <div class="tabs">
+    <div class="tab active" id="tabLogin" onclick="switchTab('login')">登录</div>
+    <div class="tab" id="tabRegister" onclick="switchTab('register')">注册</div>
+  </div>
+
+  <div class="err" id="errBox"></div>
+
+  <div class="field">
+    <label>用户名</label>
+    <input type="text" id="username" placeholder="输入用户名" autocomplete="username">
+  </div>
+  <div class="field" id="nicknameField">
+    <label>昵称 <span style="color:var(--text2);font-weight:400">（显示在评论中）</span></label>
+    <input type="text" id="nickname" placeholder="输入你的昵称，如：Alex" autocomplete="off">
+  </div>
+  <div class="field">
+    <label>密码</label>
+    <input type="password" id="password" placeholder="输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')submit()">
+  </div>
+
+  <button class="btn" id="submitBtn" onclick="submit()">登录</button>
+
+  <p class="hint" id="hintText">
+    没有账号？<a onclick="switchTab('register')">立即注册</a>
+  </p>
+</div>
+
+<script>
+// Check if already logged in
+const sess = localStorage.getItem('aivora_session');
+if (sess) {
+  try {
+    const s = JSON.parse(sess);
+    if (s.token && s.username) {
+      window.location.href = '/portal.html';
+    }
+  } catch(e) { localStorage.removeItem('aivora_session'); }
+}
+
+let mode = 'login';
+
+function switchTab(t) {
+  mode = t;
+  document.getElementById('tabLogin').classList.toggle('active', t === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', t === 'register');
+  document.getElementById('nicknameField').style.display = t === 'register' ? 'block' : 'none';
+  document.getElementById('formTitle').textContent = t === 'login' ? '欢迎回来' : '创建账号';
+  document.getElementById('formSub').textContent = t === 'login'
+    ? '登录后可访问完整产品与技术文档，并参与团队评论协作。'
+    : '注册后即可登录，账号信息安全存储在服务器。';
+  document.getElementById('submitBtn').textContent = t === 'login' ? '登录' : '注册';
+  document.getElementById('hintText').innerHTML = t === 'login'
+    ? '没有账号？<a onclick="switchTab(\'register\')">立即注册</a>'
+    : '已有账号？<a onclick="switchTab(\'login\')">立即登录</a>';
+  hideErr();
+}
+
+function showErr(msg) {
+  const el = document.getElementById('errBox');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function hideErr() {
+  document.getElementById('errBox').classList.remove('show');
+}
+
+async function submit() {
+  hideErr();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const nickname = document.getElementById('nickname').value.trim();
+
+  if (!username) return showErr('请输入用户名');
+  if (!password) return showErr('请输入密码');
+  if (mode === 'register' && !nickname) return showErr('请输入昵称');
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span>';
+
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password, nickname, action: mode }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showErr(data.error || '请求失败，请重试');
+      btn.disabled = false;
+      btn.textContent = mode === 'login' ? '登录' : '注册';
+      return;
+    }
+
+    // Save session
+    localStorage.setItem('aivora_session', JSON.stringify({
+      token: data.token,
+      username: data.username,
+      nickname: data.nickname,
+    }));
+
+    // Redirect
+    window.location.href = '/portal.html';
+  } catch (e) {
+    showErr('网络错误，请检查连接后重试');
+    btn.disabled = false;
+    btn.textContent = mode === 'login' ? '登录' : '注册';
+  }
+}
+</script>
+</body>
+</html>

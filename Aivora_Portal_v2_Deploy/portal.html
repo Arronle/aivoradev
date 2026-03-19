@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aivora Dev Portal — PRD + TRD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0:#070B0F;--bg1:#0D1117;--bg2:#141B24;--bg3:#1C2534;--bg4:#243041;
+  --green:#00C896;--green2:#009E75;--green-d:rgba(0,200,150,0.12);--green-b:rgba(0,200,150,0.25);
+  --blue:#3B82F6;--blue-d:rgba(59,130,246,0.12);
+  --amber:#F59E0B;--amber-d:rgba(245,158,11,0.12);
+  --red:#EF4444;--red-d:rgba(239,68,68,0.12);
+  --purple:#A855F7;--purple-d:rgba(168,85,247,0.12);
+  --teal:#14B8A6;--teal-d:rgba(20,184,166,0.12);
+  --orange:#F97316;--orange-d:rgba(249,115,22,0.12);
+  --text0:#F1F5F9;--text1:#94A3B8;--text2:#4B5563;--text3:#1E293B;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+  --sidebar:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg0);color:var(--text0);line-height:1.6;display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar);flex-shrink:0;background:var(--bg1);
+  border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;overflow-y:auto;
+  display:flex;flex-direction:column;z-index:100;
+}
+#sidebar::-webkit-scrollbar{width:3px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--bg4);}
+
+.sidebar-logo{
+  padding:20px 18px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-logo-mark{
+  width:30px;height:30px;background:var(--green);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sidebar-logo-text{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:2px;color:var(--text0);}
+.sidebar-badge{font-size:10px;background:var(--blue-d);color:var(--blue);padding:2px 7px;border-radius:4px;margin-left:auto;font-weight:600;}
+
+/* Search */
+.sidebar-search{padding:12px 14px;border-bottom:1px solid var(--border);}
+#searchInput{
+  width:100%;padding:7px 10px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text0);font-size:12px;font-family:var(--sans);outline:none;
+}
+#searchInput:focus{border-color:var(--green);}
+#searchInput::placeholder{color:var(--text2);}
+
+/* Role filter */
+.role-filter{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap;}
+.role-chip{
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;
+  border:1px solid var(--border2);color:var(--text1);background:transparent;transition:all .15s;
+}
+.role-chip:hover{color:var(--text0);}
+.role-chip.active-flutter{background:var(--blue-d);border-color:var(--blue);color:var(--blue);}
+.role-chip.active-java{background:var(--orange-d);border-color:var(--orange);color:var(--orange);}
+.role-chip.active-go{background:var(--teal-d);border-color:var(--teal);color:var(--teal);}
+.role-chip.active-qa{background:var(--purple-d);border-color:var(--purple);color:var(--purple);}
+.role-chip.active-all{background:var(--green-d);border-color:var(--green);color:var(--green);}
+
+/* Nav */
+.nav-section{padding:10px 0 4px;}
+.nav-section-label{
+  font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--text2);
+  text-transform:uppercase;padding:4px 18px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 18px;font-size:12.5px;color:var(--text1);
+  cursor:pointer;transition:all .15s;text-decoration:none;
+  border-left:2px solid transparent;
+}
+.nav-item:hover{color:var(--text0);background:var(--bg2);}
+.nav-item.active{color:var(--green);background:var(--green-d);border-left-color:var(--green);}
+.nav-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--text2);flex-shrink:0;
+}
+.nav-item.active .nav-dot{background:var(--green);}
+.nav-item.role-flutter .nav-dot{background:var(--blue);}
+.nav-item.role-java .nav-dot{background:var(--orange);}
+.nav-item.role-go .nav-dot{background:var(--teal);}
+.nav-item.role-qa .nav-dot{background:var(--purple);}
+.nav-item.role-product .nav-dot{background:var(--green);}
+
+/* Progress */
+.sidebar-progress{padding:12px 14px;border-top:1px solid var(--border);margin-top:auto;}
+.progress-label{font-size:11px;color:var(--text2);margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s;}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sidebar);flex:1;max-width:calc(100vw - var(--sidebar));}
+
+/* Top bar */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,11,15,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-breadcrumb{font-size:13px;color:var(--text1);}
+.topbar-breadcrumb span{color:var(--text0);}
+.topbar-actions{display:flex;gap:8px;align-items:center;}
+.topbar-btn{
+  padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;
+  border:1px solid var(--border2);background:var(--bg2);color:var(--text1);
+  cursor:pointer;transition:all .15s;font-family:var(--sans);text-decoration:none;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.topbar-btn:hover{color:var(--text0);border-color:var(--border2);}
+.topbar-btn.primary{background:var(--green);color:#000;border-color:var(--green);font-weight:600;}
+.topbar-btn.primary:hover{background:var(--green2);}
+
+/* Content */
+.content{padding:40px 48px 80px;max-width:960px;}
+
+/* Section anchor */
+.section{margin-bottom:60px;}
+
+/* Chapter divider */
+.chapter-div{
+  background:linear-gradient(135deg,var(--bg2),var(--bg3));
+  border:1px solid var(--border2);border-radius:12px;
+  padding:20px 24px;margin-bottom:32px;
+  display:flex;align-items:center;gap:14px;
+}
+.chapter-num{
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--green);letter-spacing:1px;
+  background:var(--green-d);padding:3px 10px;border-radius:5px;
+  border:1px solid var(--green-b);flex-shrink:0;
+}
+.chapter-title{font-size:18px;font-weight:700;color:var(--text0);}
+.chapter-sub{font-size:12px;color:var(--text1);margin-top:3px;}
+
+h2{font-size:20px;font-weight:700;color:var(--text0);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+h3{font-size:16px;font-weight:600;color:var(--text0);margin:24px 0 10px;}
+h4{font-size:14px;font-weight:600;color:var(--teal);margin:18px 0 8px;}
+p{font-size:14px;color:var(--text1);margin-bottom:12px;line-height:1.7;}
+ul,ol{margin:0 0 12px 20px;}
+li{font-size:14px;color:var(--text1);margin-bottom:4px;line-height:1.6;}
+li b{color:var(--text0);}
+a{color:var(--blue);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* Role badge */
+.role-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;
+  font-family:var(--mono);margin-bottom:10px;
+}
+.role-badge.flutter{background:var(--blue-d);color:var(--blue);border:1px solid rgba(59,130,246,.3);}
+.role-badge.java{background:var(--orange-d);color:var(--orange);border:1px solid rgba(249,115,22,.3);}
+.role-badge.go{background:var(--teal-d);color:var(--teal);border:1px solid rgba(20,184,166,.3);}
+.role-badge.qa{background:var(--purple-d);color:var(--purple);border:1px solid rgba(168,85,247,.3);}
+.role-badge.all{background:var(--green-d);color:var(--green);border:1px solid var(--green-b);}
+
+/* Code block */
+.code-wrap{position:relative;margin:12px 0 18px;}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;background:#0F172A;border-radius:8px 8px 0 0;
+  border:1px solid rgba(255,255,255,.06);border-bottom:none;
+}
+.code-lang{font-size:11px;font-weight:600;color:var(--text1);font-family:var(--mono);}
+.copy-btn{
+  padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;
+  background:var(--bg4);border:1px solid var(--border2);color:var(--text1);
+  cursor:pointer;transition:all .15s;font-family:var(--sans);
+  display:flex;align-items:center;gap:4px;
+}
+.copy-btn:hover{background:var(--bg3);color:var(--text0);}
+.copy-btn.copied{background:var(--green-d);border-color:var(--green);color:var(--green);}
+pre{
+  background:#0F172A;padding:16px 18px;
+  border-radius:0 0 8px 8px;overflow-x:auto;
+  border:1px solid rgba(255,255,255,.06);
+  font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#94A3B8;
+}
+pre::-webkit-scrollbar{height:4px;}
+pre::-webkit-scrollbar-thumb{background:var(--bg4);}
+.kw{color:#C792EA;}.fn{color:#82AAFF;}.str{color:#C3E88D;}
+.cm{color:#546E7A;font-style:italic;}.num{color:#F78C6C;}
+.cls{color:#FFCB6B;}.ann{color:#F07178;}.pkg{color:#89DDFF;}
+
+/* Claude prompt card */
+.prompt-card{
+  background:linear-gradient(135deg,rgba(0,200,150,.06),rgba(0,200,150,.02));
+  border:1px solid var(--green-b);border-radius:10px;
+  padding:16px 18px;margin:14px 0 20px;position:relative;overflow:hidden;
+}
+.prompt-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:80px;height:80px;
+  background:radial-gradient(circle,rgba(0,200,150,.08),transparent 70%);
+}
+.prompt-card-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+}
+.prompt-card-title{
+  display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:700;color:var(--green);
+}
+.prompt-icon{font-size:15px;}
+.prompt-body{
+  font-family:var(--mono);font-size:12px;color:var(--text1);
+  line-height:1.75;white-space:pre-wrap;background:var(--bg1);
+  padding:12px 14px;border-radius:7px;border:1px solid var(--border);
+}
+.prompt-body b{color:var(--green);font-style:normal;}
+.prompt-meta{font-size:11px;color:var(--text2);margin-top:8px;}
+
+/* Info box */
+.box{border-radius:8px;padding:12px 16px;margin:12px 0 18px;display:flex;gap:12px;}
+.box-icon{flex-shrink:0;font-size:15px;margin-top:1px;}
+.box-body{flex:1;}
+.box-body p{margin-bottom:0;font-size:13px;}
+.box.green{background:var(--green-d);border:1px solid var(--green-b);}
+.box.green .box-body p{color:#6EE7B7;}
+.box.amber{background:var(--amber-d);border:1px solid rgba(245,158,11,.25);}
+.box.amber .box-body p{color:#FDE68A;}
+.box.red{background:var(--red-d);border:1px solid rgba(239,68,68,.25);}
+.box.red .box-body p{color:#FCA5A5;}
+.box.blue{background:var(--blue-d);border:1px solid rgba(59,130,246,.25);}
+.box.blue .box-body p{color:#93C5FD;}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;margin:12px 0 20px;border-radius:8px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead tr{background:var(--bg3);}
+th{padding:10px 14px;text-align:left;font-weight:600;color:var(--text0);font-size:12px;letter-spacing:.3px;border-bottom:1px solid var(--border);}
+td{padding:9px 14px;color:var(--text1);border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--bg2);}
+.td-green{color:var(--green);font-weight:600;}
+.td-blue{color:var(--blue);font-weight:600;}
+.td-amber{color:var(--amber);font-weight:600;}
+.td-red{color:var(--red);font-weight:600;}
+.td-teal{color:var(--teal);font-weight:600;}
+.td-orange{color:var(--orange);font-weight:600;}
+.td-mono{font-family:var(--mono);font-size:12px;}
+
+/* Badges in table */
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.badge.p0{background:var(--red-d);color:var(--red);}
+.badge.p1{background:var(--amber-d);color:var(--amber);}
+.badge.p2{background:var(--bg4);color:var(--text1);}
+.badge.done{background:var(--green-d);color:var(--green);}
+.badge.flutter{background:var(--blue-d);color:var(--blue);}
+.badge.java{background:var(--orange-d);color:var(--orange);}
+.badge.go{background:var(--teal-d);color:var(--teal);}
+
+/* API endpoint */
+.api-endpoint{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:14px 16px;margin:12px 0 18px;
+}
+.api-line{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.api-method{
+  padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;
+  font-family:var(--mono);flex-shrink:0;
+}
+.api-method.post{background:var(--green-d);color:var(--green);}
+.api-method.get{background:var(--blue-d);color:var(--blue);}
+.api-url{font-family:var(--mono);font-size:13px;color:var(--text0);}
+.api-desc{font-size:13px;color:var(--text1);}
+.api-link{
+  font-size:12px;color:var(--blue);
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+}
+.api-link:hover{color:var(--blue);}
+
+/* Gantt */
+.gantt-wrap{overflow-x:auto;margin:12px 0 20px;}
+.gantt{border-collapse:collapse;font-size:12px;width:100%;}
+.gantt td,.gantt th{padding:7px 10px;border:1px solid var(--border);}
+.gantt th{background:var(--bg3);color:var(--text0);font-weight:600;text-align:center;}
+.gantt td:first-child{background:var(--bg2);color:var(--text0);font-weight:500;white-space:nowrap;text-align:left;}
+.gantt td:nth-child(2){background:var(--bg2);color:var(--text2);text-align:center;font-size:11px;}
+.gantt-bar{
+  background:var(--green);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:rgba(0,0,0,0.8);
+  min-height:20px;
+}
+.gantt-bar.blue{background:var(--blue);}
+.gantt-bar.amber{background:var(--amber);}
+.gantt-bar.red{background:var(--red);}
+.gantt-empty{background:var(--bg1);}
+
+/* Formula */
+.formula{
+  background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--amber);
+  border-radius:0 8px 8px 0;padding:12px 16px;
+  font-family:var(--mono);font-size:13px;color:var(--amber);
+  margin:10px 0 16px;
+}
+
+/* Risk mode cards */
+.risk-mode-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0 20px;}
+.risk-mode-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.risk-mode-card.conservative{border-top:2px solid var(--blue);}
+.risk-mode-card.recommended{border-top:2px solid var(--green);}
+.risk-mode-card.aggressive{border-top:2px solid var(--orange);}
+.rmc-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+.rmc-title.c{color:var(--blue);}
+.rmc-title.r{color:var(--green);}
+.rmc-title.a{color:var(--orange);}
+.rmc-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+.rmc-key{color:var(--text2);}
+.rmc-val{font-family:var(--mono);font-weight:600;}
+
+/* Checklist */
+.checklist{list-style:none;margin:0 0 16px;padding:0;}
+.checklist li{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:7px 12px;border-radius:7px;margin-bottom:4px;
+  background:var(--bg2);border:1px solid var(--border);
+  font-size:13px;color:var(--text1);
+  cursor:pointer;transition:background .15s;
+}
+.checklist li:hover{background:var(--bg3);}
+.checklist li.checked{opacity:.5;}
+.check-box{
+  width:16px;height:16px;border:1.5px solid var(--text2);border-radius:4px;
+  flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;font-size:10px;
+}
+.checklist li.checked .check-box{background:var(--green);border-color:var(--green);color:#000;}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--bg2);border:1px solid var(--green);border-radius:8px;
+  padding:8px 18px;font-size:12.5px;color:var(--green);font-weight:600;
+  z-index:9999;transition:transform .25s;pointer-events:none;
+  font-family:var(--mono);white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* Search results */
+#searchResults{
+  position:absolute;top:100%;left:0;right:0;
+  background:var(--bg2);border:1px solid var(--border2);border-radius:8px;
+  max-height:240px;overflow-y:auto;z-index:999;display:none;
+}
+.search-result-item{
+  padding:8px 12px;font-size:12px;color:var(--text1);cursor:pointer;
+  border-bottom:1px solid var(--border);transition:background .1s;
+}
+.search-result-item:hover{background:var(--bg3);color:var(--text0);}
+.sidebar-search{position:relative;}
+
+/* Mobile */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%);transition:transform .25s;}
+  #sidebar.open{transform:translateX(0);}
+  #main{margin-left:0;}
+  .content{padding:24px 20px 60px;}
+  .risk-mode-grid{grid-template-columns:1fr;}
+}
+
+/* Highlight searched */
+.highlight{background:rgba(245,158,11,.3);border-radius:2px;padding:0 2px;}
+
+/* Divider */
+hr.section-div{border:none;border-top:1px solid var(--border);margin:32px 0;}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 24px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.stat-num{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--text0);}
+.stat-num.green{color:var(--green);}
+.stat-label{font-size:11px;color:var(--text2);margin-top:3px;}
+</style>
+
+<style>
+/* ── User bar overlay ── */
+#userBar{
+  display:flex;align-items:center;gap:8px;
+}
+#userAvatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--green);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#000;flex-shrink:0;cursor:pointer;
+  font-family:var(--mono);
+}
+#userNick{font-size:12px;color:var(--text1);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* Edit mode btn */
+#editToggleBtn{
+  padding:5px 11px;border-radius:6px;font-size:12px;font-weight:600;
+  border:1px solid var(--border2);background:var(--bg2);color:var(--text1);
+  cursor:pointer;transition:all .15s;font-family:var(--sans);
+  display:flex;align-items:center;gap:5px;
+}
+#editToggleBtn.active{background:var(--amber-d);border-color:var(--amber);color:var(--amber);}
+#editToggleBtn:hover{color:var(--text0);}
+
+/* Comment mode btn */
+#commentToggleBtn{
+  padding:5px 11px;border-radius:6px;font-size:12px;font-weight:600;
+  border:1px solid var(--border2);background:var(--bg2);color:var(--text1);
+  cursor:pointer;transition:all .15s;font-family:var(--sans);
+  display:flex;align-items:center;gap:5px;
+}
+#commentToggleBtn.active{background:rgba(0,200,150,.15);border-color:var(--green);color:var(--green);}
+#commentToggleBtn:hover{color:var(--text0);}
+
+/* edit mode visual */
+body.edit-mode [contenteditable]{
+  outline:1px dashed rgba(245,158,11,.5)!important;
+  border-radius:2px;
+  background:rgba(245,158,11,.04)!important;
+  cursor:text!important;
+}
+body.edit-mode [contenteditable]:focus{
+  outline:2px solid var(--amber)!important;
+  background:rgba(245,158,11,.06)!important;
+}
+/* comment mode cursor */
+body.comment-mode{cursor:crosshair!important;}
+body.comment-mode *{cursor:crosshair!important;}
+
+/* ── Comment Bubbles ── */
+#commentLayer{
+  position:absolute;top:0;left:0;
+  width:100%;pointer-events:none;
+  z-index:1000;
+}
+.cbubble{
+  position:absolute;pointer-events:all;
+  transform:translate(-50%,-50%);
+  z-index:1001;
+}
+.cbubble-pin{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#000;
+  cursor:pointer;transition:transform .15s;border:2px solid rgba(255,255,255,.15);
+  box-shadow:0 3px 12px rgba(0,0,0,.5);
+  font-family:var(--mono);position:relative;
+}
+.cbubble-pin:hover{transform:scale(1.12);}
+.cbubble-pin .pin-count{
+  position:absolute;top:-5px;right:-5px;
+  width:16px;height:16px;border-radius:50%;background:var(--red);
+  font-size:9px;font-weight:700;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);border:1.5px solid var(--bg0);
+}
+
+.cbubble-card{
+  position:absolute;top:38px;left:0;
+  width:260px;background:#0F172A;
+  border:1px solid rgba(255,255,255,.12);border-radius:12px;
+  box-shadow:0 12px 40px rgba(0,0,0,.7);
+  display:none;
+  font-family:var(--sans);
+  overflow:hidden;
+  animation:cbIn .18s ease;
+}
+@keyframes cbIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.cbubble-card.open{display:block;}
+/* flip left if near right edge */
+.cbubble-card.flip-left{left:auto;right:0;}
+
+.cbc-header{
+  padding:10px 12px 0;display:flex;align-items:center;gap:8px;
+}
+.cbc-av{
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#000;flex-shrink:0;font-family:var(--mono);
+}
+.cbc-name{font-size:12px;font-weight:600;color:#e2e8f0;}
+.cbc-time{font-size:10px;color:#4B5563;margin-left:auto;font-family:var(--mono);}
+.cbc-del{
+  width:18px;height:18px;border-radius:4px;background:rgba(255,64,96,.15);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:11px;color:#FF4060;flex-shrink:0;border:1px solid rgba(255,64,96,.2);
+}
+.cbc-del:hover{background:rgba(255,64,96,.3);}
+
+.cbc-text{
+  padding:8px 12px;font-size:13px;color:#CBD5E1;line-height:1.6;
+}
+
+.cbc-replies{padding:0 12px 8px;display:flex;flex-direction:column;gap:5px;}
+.cbc-reply{
+  background:rgba(255,255,255,.04);border-radius:7px;padding:7px 9px;
+}
+.cbc-reply-meta{font-size:10.5px;color:#4B5563;margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.cbc-reply-name{color:#94A3B8;font-weight:600;}
+.cbc-reply-text{font-size:12px;color:#94A3B8;line-height:1.5;}
+
+.cbc-reply-input{
+  padding:8px 12px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;gap:6px;align-items:center;
+}
+.cbc-reply-inp{
+  flex:1;padding:6px 9px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);border-radius:7px;
+  color:#e2e8f0;font-size:12px;font-family:var(--sans);outline:none;
+}
+.cbc-reply-inp:focus{border-color:rgba(0,200,150,.4);}
+.cbc-reply-inp::placeholder{color:#374151;}
+.cbc-send-btn{
+  width:28px;height:28px;border-radius:7px;background:var(--green);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.cbc-send-btn:active{opacity:.8;}
+
+/* Comment input popup */
+#commentInputPop{
+  position:fixed;z-index:2000;display:none;
+  background:#0F172A;border:1px solid rgba(0,200,150,.3);border-radius:12px;
+  padding:14px;box-shadow:0 16px 48px rgba(0,0,0,.8);width:280px;
+  font-family:var(--sans);
+}
+#commentInputPop.show{display:block;animation:cbIn .18s ease;}
+.cip-title{font-size:12px;font-weight:600;color:var(--green);margin-bottom:9px;
+  display:flex;align-items:center;gap:5px;}
+#cipText{
+  width:100%;padding:9px 11px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);border-radius:8px;
+  color:#e2e8f0;font-size:13px;font-family:var(--sans);outline:none;
+  resize:none;line-height:1.6;
+}
+#cipText:focus{border-color:rgba(0,200,150,.4);}
+#cipText::placeholder{color:#374151;}
+.cip-btns{display:flex;gap:7px;margin-top:9px;}
+.cip-submit{
+  flex:1;padding:8px;border-radius:8px;background:var(--green);color:#000;
+  font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:var(--sans);
+}
+.cip-cancel{
+  padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);
+  background:transparent;color:#94A3B8;font-size:13px;cursor:pointer;font-family:var(--sans);
+}
+
+/* edit done banner */
+#editBanner{
+  display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:#0F172A;border:1px solid var(--amber);border-radius:10px;
+  padding:12px 20px;z-index:3000;
+  display:none;align-items:center;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);
+  font-family:var(--sans);
+}
+#editBanner.show{display:flex;animation:cbIn .2s ease;}
+#editBanner span{font-size:13px;color:#FDE68A;}
+#editDoneBtn{
+  padding:6px 16px;border-radius:7px;background:var(--amber);color:#000;
+  font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:var(--sans);
+}
+</style>
+</head>
+<body>
+
+<script>
+// ── Auth Guard ──
+(function(){
+  const s = localStorage.getItem('aivora_session');
+  if(!s){ window.location.href='/index.html'; return; }
+  try{
+    const sess = JSON.parse(s);
+    if(!sess.token || !sess.username){ window.location.href='/index.html'; }
+    window._sess = sess;
+  } catch(e){ window.location.href='/index.html'; }
+})();
+</script>
+
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M2 12 L5 7 L8 10 L11 4 L14 8" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="sidebar-logo-text">AIVORA</span>
+    <span class="sidebar-badge">Dev Portal</span>
+  </div>
+
+  <div class="sidebar-search">
+    <input type="text" id="searchInput" placeholder="🔍  搜索文档..." oninput="handleSearch(this.value)">
+    <div id="searchResults"></div>
+  </div>
+
+  <div class="role-filter">
+    <div class="role-chip active-all" onclick="filterRole('all',this)">全部</div>
+    <div class="role-chip" onclick="filterRole('flutter',this)">Flutter</div>
+    <div class="role-chip" onclick="filterRole('java',this)">Java</div>
+    <div class="role-chip" onclick="filterRole('go',this)">Go</div>
+    <div class="role-chip" onclick="filterRole('qa',this)">QA</div>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-section-label">📋 PRD 产品</div>
+      <a class="nav-item role-product" href="#prd-overview" onclick="setActive(this)"><span class="nav-dot"></span>产品概述</a>
+      <a class="nav-item role-product" href="#prd-nav" onclick="setActive(this)"><span class="nav-dot"></span>导航架构</a>
+      <a class="nav-item role-product" href="#prd-stories" onclick="setActive(this)"><span class="nav-dot"></span>用户故事</a>
+      <a class="nav-item role-product" href="#prd-flow" onclick="setActive(this)"><span class="nav-dot"></span>交互流程</a>
+      <a class="nav-item role-product" href="#prd-ui" onclick="setActive(this)"><span class="nav-dot"></span>UI 设计规范</a>
+      <a class="nav-item role-product" href="#prd-prototype" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>高保真原型图 ✦</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">🧠 AI 功能规格</div>
+      <a class="nav-item" href="#ai-overview" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>AI 功能总览</a>
+      <a class="nav-item" href="#ai-health" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>账户健康扫描</a>
+      <a class="nav-item" href="#ai-opportunity" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>交易机会推荐</a>
+      <a class="nav-item" href="#ai-trade-score" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>Trade Score 算法</a>
+      <a class="nav-item" href="#ai-plan-buttons" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>计划卡片按钮规格</a>
+      <a class="nav-item" href="#ai-rebalance" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>AI 再平衡算法</a>
+      <a class="nav-item" href="#ai-habits" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>坏习惯分析</a>
+      <a class="nav-item" href="#ai-push" onclick="setActive(this)"><span class="nav-dot" style="background:var(--cray)"></span>主动推送规则</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">⚙️ TRD 技术</div>
+      <a class="nav-item" href="#trd-stack" onclick="setActive(this)"><span class="nav-dot"></span>技术栈选型</a>
+      <a class="nav-item" href="#trd-arch" onclick="setActive(this)"><span class="nav-dot"></span>系统架构</a>
+      <a class="nav-item" href="#trd-api" onclick="setActive(this)"><span class="nav-dot"></span>API 规范</a>
+      <a class="nav-item" href="#trd-db" onclick="setActive(this)"><span class="nav-dot"></span>数据库设计</a>
+      <a class="nav-item" href="#trd-risk" onclick="setActive(this)"><span class="nav-dot"></span>风险引擎</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">💻 研发代码</div>
+      <a class="nav-item role-java" href="#code-gateway" onclick="setActive(this)"><span class="nav-dot"></span>AI Gateway (Java)</a>
+      <a class="nav-item role-java" href="#code-risk" onclick="setActive(this)"><span class="nav-dot"></span>Risk Engine (Java)</a>
+      <a class="nav-item role-java" href="#code-score" onclick="setActive(this)"><span class="nav-dot"></span>Trade Score (Java)</a>
+      <a class="nav-item role-flutter" href="#code-flutter" onclick="setActive(this)"><span class="nav-dot"></span>Chat UI (Flutter)</a>
+      <a class="nav-item role-go" href="#code-go" onclick="setActive(this)"><span class="nav-dot"></span>行情服务 (Go)</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">🤖 AI 提示词库</div>
+      <a class="nav-item role-java" href="#prompt-java" onclick="setActive(this)"><span class="nav-dot"></span>Java 研发提示词</a>
+      <a class="nav-item role-flutter" href="#prompt-flutter" onclick="setActive(this)"><span class="nav-dot"></span>Flutter 研发提示词</a>
+      <a class="nav-item role-go" href="#prompt-go" onclick="setActive(this)"><span class="nav-dot"></span>Go 研发提示词</a>
+      <a class="nav-item role-qa" href="#prompt-qa" onclick="setActive(this)"><span class="nav-dot"></span>QA 测试提示词</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">📅 排期与测试</div>
+      <a class="nav-item" href="#schedule" onclick="setActive(this)"><span class="nav-dot"></span>30天排期</a>
+      <a class="nav-item role-qa" href="#tests" onclick="setActive(this)"><span class="nav-dot"></span>测试用例</a>
+      <a class="nav-item" href="#checklist" onclick="setActive(this)"><span class="nav-dot"></span>上线 Checklist</a>
+    </div>
+  </nav>
+
+  <div class="sidebar-progress">
+    <div class="progress-label">
+      <span>Sprint 进度</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">Aivora Dev Portal &nbsp;›&nbsp; <span id="breadcrumb">产品概述</span></div>
+    <div class="topbar-actions">
+      <a href="https://docs.flutter.dev" target="_blank" class="topbar-btn">Flutter Docs ↗</a>
+      <a href="https://spring.io/projects/spring-boot" target="_blank" class="topbar-btn">Spring Boot ↗</a>
+      <a href="https://github.com/ta4j/ta4j" target="_blank" class="topbar-btn">TA4J ↗</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ PRD 产品概述 ═══ -->
+    <div class="section" id="prd-overview">
+      <div class="chapter-div">
+        <span class="chapter-num">PRD · 01</span>
+        <div>
+          <div class="chapter-title">产品概述</div>
+          <div class="chapter-sub">定位 · 用户画像 · 小龙虾 AI 品牌</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num green">30</div><div class="stat-label">天 Sprint</div></div>
+        <div class="stat-card"><div class="stat-num green">3.5</div><div class="stat-label">人团队</div></div>
+        <div class="stat-card"><div class="stat-num">P0×11</div><div class="stat-label">必交付功能</div></div>
+        <div class="stat-card"><div class="stat-num green">自有</div><div class="stat-label">行情数据源</div></div>
+      </div>
+
+      <div class="box green"><div class="box-icon">ℹ</div><div class="box-body"><p>Aivora 是中心化交易所，行情数据 100% 来自自有撮合引擎，不依赖任何第三方行情 API（无 Binance/OKX 外部依赖）。</p></div></div>
+
+      <h2>产品定位对比</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>维度</th><th>传统交易所</th><th class="td-green">Aivora（重构后）</th></tr></thead>
+        <tbody>
+          <tr><td>首屏</td><td>K线图 + 下单表单</td><td class="td-green">小龙虾 AI 对话 + 账户健康扫描</td></tr>
+          <tr><td>主导航</td><td>底部 Tab Bar</td><td class="td-green">左侧抽屉 Drawer（无 Tab Bar）</td></tr>
+          <tr><td>交易决策</td><td>用户自主输入参数</td><td class="td-green">AI 生成方案，用户确认执行</td></tr>
+          <tr><td>风控</td><td>平台被动，用户自管</td><td class="td-green">AI 三档主动风控，用户可配置</td></tr>
+          <tr><td>行情数据</td><td>第三方 API</td><td class="td-green">自有撮合引擎实时盘口</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>小龙虾 AI 品牌</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>属性</th><th>定义</th></tr></thead>
+        <tbody>
+          <tr><td><b>名称</b></td><td>小龙虾 · Crayfish AI</td></tr>
+          <tr><td><b>视觉</b></td><td>🦞 + 橙红色脉冲光圈（在线状态）；主色仍为绿色 #00C896</td></tr>
+          <tr><td><b>AI 颜色</b></td><td><span class="td-mono" style="color:#D95B3A">#D95B3A</span> 橙红，仅用于 AI 专属元素</td></tr>
+          <tr><td><b>首次出场</b></td><td>冷启动（距上次 &gt;6h）自动发出账户健康扫描，无需用户主动问</td></tr>
+          <tr><td><b>语气</b></td><td>专业不冷漠，用量化数据说话（如「风险 74%」而非「风险偏高」）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ PRD 导航架构 ═══ -->
+    <div class="section" id="prd-nav">
+      <div class="chapter-div">
+        <span class="chapter-num">PRD · 02</span>
+        <div><div class="chapter-title">导航架构</div><div class="chapter-sub">移除 Tab Bar · 左侧 Drawer · 金刚区</div></div>
+      </div>
+      <div class="box red"><div class="box-icon">⚠</div><div class="box-body"><p><b>关键变更</b>：移除 BottomNavigationBar。Flutter 根路由直接是 AIChatPage。所有功能通过 Drawer + 金刚区访问。</p></div></div>
+
+      <h2>Widget 层级结构</h2>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">Flutter Widget Tree</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre>AivoraApp (MaterialApp)
+└── MainScaffold (Scaffold, <span class="cm">// 无 bottomNavigationBar</span>)
+    ├── AppBar: TopNavBar
+    │   ├── DrawerButton (三横线)
+    │   ├── AIVORA Logo (点击回首页)
+    │   ├── BalanceChip (余额)
+    │   └── NotificationBell (通知铃铛)
+    ├── Drawer: AivoraDrawer
+    │   ├── UserInfoHeader (头像+余额+今日收益)
+    │   ├── MainNavSection (市场/合约/现货/资产)
+    │   ├── AIFeatureSection (账户扫描/计划/习惯/再平衡)
+    │   ├── CommunitySection (收益榜/PK)
+    │   └── AccountSection (设置/安全/充值)
+    └── body: Navigator
+        ├── AIChatPage (首页，默认)  <span class="cm">// 小龙虾对话</span>
+        ├── MarketPage
+        ├── FuturesPage
+        ├── SpotPage
+        └── AssetsPage</pre>
+      </div>
+
+      <h2>Drawer 功能入口完整清单</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>区域</th><th>入口名称</th><th>角标/状态</th><th>跳转目标</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>主导航</td><td>🦞 小龙虾</td><td>在线绿点 + 脉冲</td><td>AIChatPage</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>主导航</td><td>📊 市场</td><td>N个机会绿色角标</td><td>MarketPage</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>主导航</td><td>📈 合约</td><td>风险等级角标</td><td>FuturesPage</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>主导航</td><td>💱 现货</td><td>无</td><td>SpotPage</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>主导航</td><td>💼 资产</td><td>总资产数值</td><td>AssetsPage</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>AI 功能</td><td>账户健康扫描</td><td>⚠ 红色预警</td><td>→ 触发 AI 扫描消息</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>AI 功能</td><td>交易计划生成</td><td>无</td><td>→ 触发计划生成对话</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>AI 功能</td><td>坏习惯分析</td><td>N项 琥珀色</td><td>→ 触发习惯分析</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>AI 功能</td><td>风险再平衡</td><td>无</td><td>→ 触发再平衡方案</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td>AI 功能</td><td>KOL 跟单</td><td>New 绿色</td><td>→ KOL 策略列表</td><td><span class="badge p1">P1</span></td></tr>
+          <tr><td>工具</td><td>AI 收益榜</td><td>无</td><td>→ 收益排行对话</td><td><span class="badge p1">P1</span></td></tr>
+          <tr><td>账户</td><td>设置/安全/充值</td><td>无</td><td>各自独立页面</td><td><span class="badge p1">P1</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ PRD 用户故事 ═══ -->
+    <div class="section" id="prd-stories">
+      <div class="chapter-div">
+        <span class="chapter-num">PRD · 03</span>
+        <div><div class="chapter-title">用户故事 · 验收标准</div><div class="chapter-sub">F-001 ～ F-051，研发评审必读</div></div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>ID</th><th>用户故事</th><th>验收标准（AC）</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono">F-001</td><td>打开 App 看到账户健康扫描</td><td>冷启动 &gt;6h 自动出现，含风险分+CTA，3s 内</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-002</td><td>通过输入框问任何交易问题</td><td>P90 &lt; 2.5s，回复含文字 + 按钮</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-003</td><td>输入框上方快捷提示词</td><td>≥5 条，点击自动发送，动态根据风险调整</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-004</td><td>点 + 号快速进入高频页面</td><td>2×5 网格，动画 &lt;200ms，10个入口全可点</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-010</td><td>AI 生成完整交易计划</td><td>含 entry/sl/tp1/tp2/size/R/score，ATR 止损</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-011</td><td>计划卡片一键下单</td><td>弹出 Bottom Sheet → 确认 → 提交，参数完整</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-012</td><td>看到 Trade Score 分数</td><td>&lt;60 显示「建议观望」，≥75 显示「高分」绿标</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-020</td><td>新用户默认推荐型风险</td><td>单笔 2%，首次消息介绍风险模式设置入口</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-021</td><td>三档风险模式切换</td><td>切换即时生效，AI 下次对话提示当前模式</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-022</td><td>关闭风险检测</td><td>需滚动告知书+勾选，关闭后顶部 Banner 常驻</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-030</td><td>AI 坏习惯分析</td><td>识别 ≥3 种习惯，含次数+亏损率+平均亏损金额</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-040</td><td>市场列表显示 AI 评分</td><td>每行显示 0-100 分，&lt;60 置灰标注「信号不足」</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td class="td-mono">F-013</td><td>修改 AI 计划参数</td><td>编辑后重跑风控，实时显示新 R 值</td><td><span class="badge p1">P1</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ PRD 交互流程 ═══ -->
+    <div class="section" id="prd-flow">
+      <div class="chapter-div">
+        <span class="chapter-num">PRD · 04</span>
+        <div><div class="chapter-title">核心交互流程</div><div class="chapter-sub">AI 下单全链路 · Bottom Sheet 规格</div></div>
+      </div>
+
+      <h2>下单确认 Bottom Sheet 规格</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>区域</th><th>内容</th><th>设计要求</th></tr></thead>
+        <tbody>
+          <tr><td>顶部 Pill</td><td>36px 横条，下滑关闭</td><td>灰色，居中，圆角 2px</td></tr>
+          <tr><td>标题</td><td>「确认下单」+ 「请仔细确认参数」</td><td>16px / 12px，间距充足</td></tr>
+          <tr><td><b>最大亏损</b></td><td>红色字体，显著标注</td><td>让用户真实感受风险，字号 &gt; 正文</td></tr>
+          <tr><td>风控状态</td><td>✓ 通过 / ⚠ 警告 / ✗ 拒绝</td><td>通过=绿背景，警告=琥珀，拒绝=红背景</td></tr>
+          <tr><td>按钮</td><td>取消（灰）+ 确认下单（绿）</td><td>高 52px，圆角 12px，14px Bold</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ PRD UI 规范 ═══ -->
+    <div class="section" id="prd-ui">
+      <div class="chapter-div">
+        <span class="chapter-num">PRD · 05</span>
+        <div><div class="chapter-title">UI 设计规范</div><div class="chapter-sub">色彩 · 字体 · 组件 · 动效</div></div>
+      </div>
+
+      <h2>色彩系统</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>用途</th><th>色值（可复制）</th><th>场景</th></tr></thead>
+        <tbody>
+          <tr><td>品牌主色</td><td><code style="color:#00C896">#00C896</code></td><td>按钮、进度条、Logo、在线状态</td></tr>
+          <tr><td>小龙虾色</td><td><code style="color:#D95B3A">#D95B3A</code></td><td>仅用于 AI 元素，不用于其他</td></tr>
+          <tr><td>上涨/盈利</td><td><code style="color:#00C896">#00C896</code></td><td>价格上涨、盈利数字</td></tr>
+          <tr><td>下跌/亏损</td><td><code style="color:#EF4444">#EF4444</code></td><td>价格下跌、亏损数字、错误</td></tr>
+          <tr><td>风险警告</td><td><code style="color:#F59E0B">#F59E0B</code></td><td>风险提示（不用于下跌）</td></tr>
+          <tr><td>主背景</td><td><code style="color:#94A3B8">#0E1115</code></td><td>App 主背景，护眼</td></tr>
+          <tr><td>卡片背景</td><td><code style="color:#94A3B8">#141820</code></td><td>消息气泡、信息卡片</td></tr>
+          <tr><td>主文字</td><td><code style="color:#EEF2F8">#EEF2F8</code></td><td>主要文字（非纯白，减刺眼）</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>动效参数</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>场景</th><th>类型</th><th>参数（可复制）</th></tr></thead>
+        <tbody>
+          <tr><td>小龙虾在线</td><td>脉冲光圈</td><td><code>duration: 2500ms, scale: 1.0→1.15, opacity: 0.4→0, curve: easeInOut</code></td></tr>
+          <tr><td>AI 打字动效</td><td>三点闪烁</td><td><code>1200ms loop, 3 dots, delay: 0/200/400ms, opacity: 0.25→1</code></td></tr>
+          <tr><td>消息出现</td><td>淡入+上移</td><td><code>duration: 280ms, translateY: 6→0, opacity: 0→1</code></td></tr>
+          <tr><td>Drawer 展开</td><td>左滑入</td><td><code>duration: 280ms, cubic-bezier(0.4, 0, 0.2, 1)</code></td></tr>
+          <tr><td>Bottom Sheet</td><td>底部弹出</td><td><code>duration: 300ms, cubic-bezier(0.4, 0, 0.2, 1)</code></td></tr>
+          <tr><td>金刚区弹出</td><td>上滑 + 旋转</td><td><code>+ 旋转 45°, panel translateY: 10→0, duration: 250ms</code></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <hr class="section-div">
+
+    <!-- ═══════════════════════════════════
+         AI 功能规格文档
+    ═══════════════════════════════════ -->
+
+    <!-- AI 总览 -->
+    <!-- ═══ PRD 原型图 ═══ -->
+    <div class="section" id="prd-prototype">
+      <div class="chapter-div">
+        <span class="chapter-num">PRD · 06</span>
+        <div><div class="chapter-title">高保真交互原型</div><div class="chapter-sub">所有页面可点击交互 · 还原线上 UI + AI 叠加设计</div></div>
+      </div>
+
+      <div class="box green"><div class="box-icon">🎯</div><div class="box-body"><p>原型完全可交互，涵盖小龙虾 AI 对话、Market、Futures、Spot、Assets 五个核心页面，以及 Drawer 抽屉、金刚区、下单 Bottom Sheet 完整流程。</p></div></div>
+
+      <!-- 原型嵌入 -->
+      <div style="margin:16px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border2);background:var(--bg2);">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:11px;height:11px;border-radius:50%;background:#FF5F57;"></div>
+            <div style="width:11px;height:11px;border-radius:50%;background:#FEBC2E;"></div>
+            <div style="width:11px;height:11px;border-radius:50%;background:#28C840;"></div>
+            <span style="margin-left:8px;font-size:12px;color:var(--text2);font-family:var(--mono);">Aivora Mobile Prototype v3 — Interactive</span>
+          </div>
+          <a href="prototype.html" target="_blank" class="topbar-btn" style="font-size:11px;padding:4px 10px;">全屏打开 ↗</a>
+        </div>
+        <iframe 
+          src="prototype.html" 
+          id="protoFrame"
+          style="width:100%;height:900px;border:none;display:block;"
+          title="Aivora 高保真原型">
+        </iframe>
+      </div>
+
+      <h2>原型覆盖页面</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>页面</th><th>覆盖功能</th><th>AI 叠加内容</th></tr></thead>
+        <tbody>
+          <tr><td><b>🦞 小龙虾 AI</b></td><td>对话框、消息气泡、TradePlanCard、打字动效、金刚区(+号)</td><td>完整 AI 对话体验，含风险卡/计划卡/习惯分析卡</td></tr>
+          <tr><td><b>📊 Market</b></td><td>完全还原线上 UI：Favorites/Futures/Spot 标签、星标过滤、行情列表</td><td>每行叠加 AI Score 角标（高分绿/中分琥珀/拦截红）</td></tr>
+          <tr><td><b>📈 Futures</b></td><td>完全还原：USDT-M/USDC-M/Copy、OrderBook 深度、下单表单、持仓卡片</td><td>表单顶部「🦞 小龙虾建议」+ 持仓卡「🦞 AI建议」</td></tr>
+          <tr><td><b>💱 Spot</b></td><td>完全还原：OrderBook、Buy/Sell、Limit Order、Buy BTC 按钮</td><td>下单按钮上方「🦞 小龙虾买入时机分析」</td></tr>
+          <tr><td><b>💼 Assets</b></td><td>完全还原：overview 标签、资产总览、Deposit/Withdraw、资产分布条、持仓网格</td><td>分布图下方 AI 风险仪表盘卡片（可点击触发再平衡）</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>核心交互路径（原型内可验证）</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>交互路径</th><th>验证内容</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>首页 → 点「一键开多」→ Bottom Sheet 确认弹窗 → 确认下单</td><td>AI 下单完整链路，风控状态显示</td></tr>
+          <tr><td>2</td><td>三横线 → 抽屉展开 → 点击 AI 功能区任意入口</td><td>导航架构，左侧 Drawer 替代 Tab Bar</td></tr>
+          <tr><td>3</td><td>输入框 + 号 → 金刚区弹出 → 点击 10 个快捷入口</td><td>金刚区快捷操作体验</td></tr>
+          <tr><td>4</td><td>Market 页 → 点任意行情对</td><td>自动跳转小龙虾并触发 AI 分析</td></tr>
+          <tr><td>5</td><td>Futures 持仓卡 → 「🦞 AI建议」</td><td>持仓分析，AI 叠加最小化原则</td></tr>
+          <tr><td>6</td><td>Assets → AI 风险仪表盘</td><td>跳转小龙虾触发再平衡方案</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>设计原则说明</h2>
+      <div class="box amber"><div class="box-icon">🎨</div><div class="box-body"><p><b>AI 最小叠加原则</b>：Market/Futures/Spot/Assets 四个页面 100% 还原现有线上 UI，只在不破坏原有操作流程的位置叠加最小化的 AI 入口。用户如果不用 AI 功能，操作体验与现在完全一致。</p></div></div>
+    </div>
+
+    <hr class="section-div">
+
+    <div class="section" id="ai-overview">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 00</span>
+        <div><div class="chapter-title">AI 功能总览</div><div class="chapter-sub">小龙虾所有功能的完整规格 · 产品 + 研发共用</div></div>
+      </div>
+      <div class="box blue"><div class="box-icon">📌</div><div class="box-body"><p>本章描述小龙虾 AI 所有功能的完整产品逻辑、算法规则、每个按钮的行为规范。产品经理用于需求评审，研发用于实现对齐，QA 用于测试用例编写。</p></div></div>
+      <h2>功能清单与入口</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>功能名称</th><th>触发方式</th><th>AI 使用模型</th><th>输出类型</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td><b>账户健康扫描</b></td><td>冷启动自动 / 抽屉点击 / 铃铛通知</td><td>Qwen 14B + calculate_risk()</td><td>风险卡片 + CTA 按钮</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>交易机会推荐</b></td><td>用户输入 / 市场页点击 / 主动推送</td><td>Qwen 14B + generate_trade_plan()</td><td>TradePlanCard + 4个按钮</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>一键开多/空</b></td><td>TradePlanCard 主按钮</td><td>无（直接触发风控）</td><td>Bottom Sheet 确认弹窗</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>改参数</b></td><td>TradePlanCard 次按钮</td><td>Qwen 14B（重新计算）</td><td>可编辑的计划卡片</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>AI 再平衡方案</b></td><td>用户输入 / 抽屉点击 / 健康扫描 CTA</td><td>Qwen 14B + 全部工具</td><td>Step 1/2/3 方案卡 + 执行按钮</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>坏习惯分析</b></td><td>用户输入 / 抽屉点击</td><td>DeepSeek + 历史数据</td><td>习惯列表卡片 + 护盾按钮</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>主动推送</b></td><td>后端事件触发（6种）</td><td>Qwen 7B（模板化）</td><td>通知消息 + CTA</td><td><span class="badge p0">P0</span></td></tr>
+          <tr><td><b>分析逻辑</b></td><td>TradePlanCard 第三按钮</td><td>Qwen 14B</td><td>推理说明文字 + 数据</td><td><span class="badge p1">P1</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 账户健康扫描 -->
+    <div class="section" id="ai-health">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 01</span>
+        <div><div class="chapter-title">账户健康扫描</div><div class="chapter-sub">Account Health Check · 冷启动核心功能</div></div>
+      </div>
+
+      <h2>触发条件</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>触发场景</th><th>判断逻辑</th><th>冷却时间</th></tr></thead>
+        <tbody>
+          <tr><td>App 冷启动</td><td>距上次触发 > 6小时（本地时间差判断）</td><td>6小时</td></tr>
+          <tr><td>抽屉「账户健康扫描」点击</td><td>用户主动触发，无冷却</td><td>无</td></tr>
+          <tr><td>通知铃铛点击</td><td>有未读通知时点击</td><td>无</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>数据拉取（并行，不阻塞 UI）</h2>
+      <div class="code-wrap"><div class="code-header"><span class="code-lang">并行调用顺序</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+<pre><span class="cm">// 三个接口并行请求，最慢的决定响应时间</span>
+CompletableFuture.allOf(
+    getUserAssets(userId),        <span class="cm">// 账户余额 + 今日 PnL</span>
+    getUserPositions(userId),     <span class="cm">// 所有持仓</span>
+    getTopOpportunities(userId)   <span class="cm">// Trade Score 全市场扫描（异步，可晚 500ms）</span>
+).thenRun(() -> generateHealthMessage(userId));</pre></div>
+
+      <h2>消息结构（输出规格）</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>区块</th><th>显示条件</th><th>内容规格</th><th>数据来源</th></tr></thead>
+        <tbody>
+          <tr><td><b>问候语</b></td><td>始终显示</td><td>早上好/下午好/晚上好 + 用户昵称，1行</td><td>系统时间</td></tr>
+          <tr><td><b>账户风险卡</b></td><td>始终显示</td><td>总风险 % + 颜色等级 + 各持仓贡献横向进度条</td><td>calculate_risk()</td></tr>
+          <tr><td><b>强平预警</b></td><td>有持仓强平距离 &lt; 20%</td><td>⚠ [交易对] 强平价 $X，距当前 X%，红色高亮</td><td>getUserPositions()</td></tr>
+          <tr><td><b>高分机会</b></td><td>有 Score ≥ 60 的机会</td><td>「发现 N 个机会」+ 最高分标的简介</td><td>getTopOpportunities()</td></tr>
+          <tr><td><b>CTA 按钮</b></td><td>始终显示</td><td>根据状态动态生成，最多 3 个（见下表）</td><td>逻辑生成</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>CTA 按钮动态生成规则</h2>
+      <div class="box amber"><div class="box-icon">⚡</div><div class="box-body"><p>按钮按以下优先级填充，最多显示 3 个。<b>高风险 > 有机会 > 今日计划</b></p></div></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>优先级</th><th>显示按钮</th><th>触发条件</th><th>点击行为</th></tr></thead>
+        <tbody>
+          <tr><td>1（最高）</td><td class="td-red"><b>减仓方案</b></td><td>总风险 > 70% 或有强平距离 &lt; 20% 的持仓</td><td>发送消息「帮我生成减仓+再平衡方案」</td></tr>
+          <tr><td>2</td><td class="td-red"><b>降杠杆</b></td><td>有杠杆 > 50x 的持仓</td><td>发送消息「帮我降低 [交易对] 杠杆」</td></tr>
+          <tr><td>3</td><td class="td-green"><b>[交易对] 做多/空计划</b></td><td>有 Score ≥ 75 的机会</td><td>发送消息「帮我做 [交易对] 交易计划」</td></tr>
+          <tr><td>4</td><td><b>今日交易计划</b></td><td>以上条件均不满足时</td><td>发送消息「生成今日交易计划」</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 交易机会推荐 -->
+    <div class="section" id="ai-opportunity">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 02</span>
+        <div><div class="chapter-title">交易机会推荐</div><div class="chapter-sub">TradePlanCard 完整规格 · 从生成到下单全链路</div></div>
+      </div>
+
+      <h2>生成流程（状态机）</h2>
+      <div class="code-wrap"><div class="code-header"><span class="code-lang">State Machine</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+<pre>用户输入 / 市场页点击 / 主动推送
+         ↓
+[1] Intent 识别 → trade_plan
+         ↓
+[2] 并行调用工具:
+    getMarketData(symbol)      → price, ATR14, trend, funding_rate, volume_change_pct
+    getUserPositions(userId)   → 当前持仓（判断集中度）
+    getUserAssets(userId)      → 账户余额（计算仓位）
+         ↓
+[3] Trade Score 计算（见 AI·03）
+         ↓
+[4] Score 判断分支:
+    ├── Score < 60  → 返回「信号不足，建议观望」+ 原因数组，无下单按钮
+    ├── 60 ≤ Score < 75 → 生成计划 + 黄色「中等机会」标注
+    └── Score ≥ 75  → 生成计划 + 绿色「高分机会」标注
+         ↓
+[5] 生成 TradePlanCard（含 entry/sl/tp1/tp2/size/R）
+         ↓
+[6] 风控预检（推荐型/保守型/激进型，返回 risk_preview）
+         ↓
+[7] 返回完整消息 + 4个 CTA 按钮</pre></div>
+
+      <h2>TradePlanCard 字段完整规格</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>字段</th><th>计算公式</th><th>显示格式</th><th>颜色规则</th></tr></thead>
+        <tbody>
+          <tr><td><b>交易对 + 方向</b></td><td>AI 意图识别 + 趋势判断</td><td>ETHUSDT · LONG ↑</td><td>LONG=绿标签, SHORT=红标签</td></tr>
+          <tr><td><b>入场区间</b></td><td>当前价 ± 0.3%（买单滑点容忍）</td><td>$3,420 – $3,445</td><td>白色</td></tr>
+          <tr><td><b>止损价</b></td><td>entry - 1.5 × ATR(14)</td><td>$3,310 (-3.2%)</td><td>红色</td></tr>
+          <tr><td><b>止盈 T1</b></td><td>entry + 2.5 × ATR(14)</td><td>$3,680 (+7.0%)</td><td>绿色</td></tr>
+          <tr><td><b>止盈 T2</b></td><td>entry + 4.0 × ATR(14)</td><td>$3,820 (+11.1%)</td><td>绿色，字体稍小</td></tr>
+          <tr><td><b>建议仓位</b></td><td>maxLossAmt ÷ (entry - stopLoss)</td><td>8.2% · $1,053</td><td>白色</td></tr>
+          <tr><td><b>最大亏损</b></td><td>size × (entry - stopLoss)</td><td>-$33.7</td><td>红色，字体加大</td></tr>
+          <tr><td><b>R 值</b></td><td>(tp1 - entry) ÷ (entry - sl)</td><td>2.4R ✓</td><td>≥1.5 绿色，&lt;1.5 红色</td></tr>
+          <tr><td><b>Trade Score</b></td><td>5维度加权（见 AI·03）</td><td>82 / 100 进度条</td><td>≥75 绿，60-74 琥珀，&lt;60 不显示</td></tr>
+        </tbody>
+      </table></div>
+      <div class="formula">止损距离 = 1.5 × ATR(14)</div>
+      <div class="formula">建议仓位 = 账户可承受单笔亏损 ÷ 止损距离</div>
+      <div class="formula">账户可承受单笔亏损 = 账户净值 × 用户设定风险% (1%–20%)</div>
+      <div class="formula">R 值 = (止盈T1 - 入场价) ÷ (入场价 - 止损价)  要求 ≥ 1.5，否则不生成计划</div>
+    </div>
+
+    <!-- Trade Score -->
+    <div class="section" id="ai-trade-score">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 03</span>
+        <div><div class="chapter-title">Trade Score 算法</div><div class="chapter-sub">5维度加权评分 · 0–100分 · TA4J 实现</div></div>
+      </div>
+      <div class="box green"><div class="box-icon">🎯</div><div class="box-body"><p>Trade Score 是平台最核心的差异化算法。它把复杂市场分析浓缩成一个 0–100 的分数，驱动所有机会过滤和展示逻辑。</p></div></div>
+
+      <h2>评分公式总览</h2>
+      <div class="formula">Trade Score = 趋势分(25%) + 结构分(20%) + 波动分(20%) + 资金流向分(15%) + R值分(20%)</div>
+
+      <h2>5个维度详细计算规则</h2>
+
+      <h3>① 趋势分（Trend Score）— 25分</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>条件</th><th>得分</th><th>实现方式（TA4J）</th></tr></thead>
+        <tbody>
+          <tr><td>EMA20 &gt; EMA50（4H），且 ADX &gt; 25</td><td class="td-green">25分（满分）</td><td>EMAIndicator + ADXIndicator</td></tr>
+          <tr><td>EMA20 &gt; EMA50（4H），ADX ≤ 25</td><td class="td-green">18分</td><td>趋势存在但偏弱</td></tr>
+          <tr><td>EMA20 &lt; EMA50（4H）做空方向</td><td class="td-green">15分（空头得分）</td><td>方向与信号一致</td></tr>
+          <tr><td>EMA20 ≈ EMA50（差值 &lt; 0.3%）</td><td class="td-amber">5分</td><td>趋势不明</td></tr>
+          <tr><td>EMA20 与操作方向相反</td><td class="td-red">0分</td><td>方向错误，直接扣满</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>② 结构分（Structure Score）— 20分</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>条件</th><th>得分</th><th>逻辑说明</th></tr></thead>
+        <tbody>
+          <tr><td>价格在关键支撑位上方 0.5%–3% 内（做多）</td><td class="td-green">20分</td><td>最佳入场结构，风险有支撑</td></tr>
+          <tr><td>价格突破近20根 K 线高点，成交量放大 &gt;30%</td><td class="td-green">18分</td><td>突破确认</td></tr>
+          <tr><td>价格在支撑/阻力区间中间位置</td><td class="td-amber">10分</td><td>结构中性</td></tr>
+          <tr><td>价格距支撑位超过 5%（追高风险）</td><td class="td-red">3分</td><td>追涨风险高，降分</td></tr>
+          <tr><td>价格刚突破但无成交量确认</td><td class="td-amber">8分</td><td>假突破风险</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13px;color:var(--text1)">支撑/阻力位识别：取最近 20 根 K 线的局部高低点，距当前价 1%–8% 范围内的点位。</p>
+
+      <h3>③ 波动分（Volatility Score）— 20分</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>ATR% 区间</th><th>得分</th><th>逻辑说明</th></tr></thead>
+        <tbody>
+          <tr><td>1.0% ≤ ATR% ≤ 3.5%</td><td class="td-green">20分（满分）</td><td>波动适中，止损距离合理</td></tr>
+          <tr><td>3.5% &lt; ATR% ≤ 5%</td><td class="td-amber">12分</td><td>波动偏高，仓位需缩减</td></tr>
+          <tr><td>0.5% ≤ ATR% &lt; 1.0%</td><td class="td-amber">10分</td><td>波动过低，机会不明显</td></tr>
+          <tr><td>ATR% &gt; 5%</td><td class="td-red">4分</td><td>极端波动，风险不可控</td></tr>
+          <tr><td>ATR% &lt; 0.5%</td><td class="td-red">2分</td><td>流动性差</td></tr>
+        </tbody>
+      </table></div>
+      <div class="formula">ATR% = ATR(14) ÷ 当前收盘价 × 100</div>
+
+      <h3>④ 资金流向分（Flow Score）— 15分</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>条件</th><th>得分</th><th>数据来源</th></tr></thead>
+        <tbody>
+          <tr><td>成交量 24h 增长 &gt;30% 且方向一致</td><td class="td-green">8分</td><td>自有撮合引擎成交量统计</td></tr>
+          <tr><td>资金费率方向与做多一致（正费率做多有利）</td><td class="td-green">4分</td><td>合约资金费率接口</td></tr>
+          <tr><td>大单净买入 &gt; 净卖出（做多方向）</td><td class="td-green">3分</td><td>逐笔成交数据统计</td></tr>
+          <tr><td>成交量平稳或略降</td><td class="td-amber">4分</td><td>中性</td></tr>
+          <tr><td>资金费率与方向相反 &gt;0.05%</td><td class="td-red">0分（该项直接0）</td><td>资金成本不支持</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>⑤ R值分（R-Ratio Score）— 20分</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>R 值区间</th><th>得分</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>R ≥ 2.5</td><td class="td-green">20分（满分）</td><td>极优盈亏比</td></tr>
+          <tr><td>2.0 ≤ R &lt; 2.5</td><td class="td-green">16分</td><td>优质</td></tr>
+          <tr><td>1.5 ≤ R &lt; 2.0</td><td class="td-amber">10分</td><td>可接受</td></tr>
+          <tr><td>1.2 ≤ R &lt; 1.5</td><td class="td-red">4分（激进型可接受）</td><td>偏低</td></tr>
+          <tr><td>R &lt; 1.2</td><td class="td-red">0分，且不生成计划</td><td>强制拒绝</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Score 阈值与行为</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Score 区间</th><th>等级</th><th>AI 行为</th><th>下单按钮</th></tr></thead>
+        <tbody>
+          <tr><td class="td-green">75 – 100</td><td><span class="badge done">高分机会</span></td><td>生成完整计划卡片，绿色「高分机会」标签</td><td>显示，绿色主按钮</td></tr>
+          <tr><td class="td-amber">60 – 74</td><td><span class="badge p1">中等机会</span></td><td>生成完整计划卡片，琥珀色标签，加提示文字</td><td>显示，普通按钮</td></tr>
+          <tr><td class="td-red">50 – 59（激进型）</td><td><span class="badge p2">低分</span></td><td>生成计划但顶部显示红色风险警告横条</td><td>显示，加警告图标</td></tr>
+          <tr><td class="td-red">&lt; 60（保守/推荐型）</td><td><span class="badge" style="background:var(--red-d);color:var(--red)">AI 拦截</span></td><td>返回「信号不足，建议观望」+ 具体原因列表，无计划</td><td>不显示</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Score 缓存策略</h2>
+      <div class="code-wrap"><div class="code-header"><span class="code-lang">Redis 缓存</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+<pre><span class="cm">// Key 格式: trade_score:{symbol}:{timeframe}</span>
+<span class="cm">// TTL: 60s（1分钟有效，异步后台刷新）</span>
+<span class="cm">// 计算方式: CompletableFuture 异步，不阻塞主流程</span>
+String cacheKey = <span class="str">"trade_score:"</span> + symbol + <span class="str">":"</span> + timeframe;
+TradeScore cached = redis.<span class="fn">get</span>(cacheKey);
+<span class="kw">if</span> (cached != <span class="kw">null</span>) <span class="kw">return</span> cached;
+
+<span class="cm">// 异步计算，60s 后自动过期刷新</span>
+CompletableFuture.runAsync(() -> {
+    TradeScore score = tradeScoreService.<span class="fn">calculate</span>(symbol, timeframe);
+    redis.<span class="fn">setex</span>(cacheKey, <span class="num">60</span>, score);
+});</pre></div>
+    </div>
+
+    <!-- 计划卡片按钮规格 -->
+    <div class="section" id="ai-plan-buttons">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 04</span>
+        <div><div class="chapter-title">TradePlanCard 按钮规格</div><div class="chapter-sub">4个按钮的完整行为定义</div></div>
+      </div>
+      <div class="box red"><div class="box-icon">⚠</div><div class="box-body"><p>每个按钮的行为必须严格按此规格实现。「一键开多/空」是资金安全关键链路，不允许有任何跳步骤。</p></div></div>
+
+      <h3>按钮一：一键开多 / 一键开空</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>属性</th><th>规格</th></tr></thead>
+        <tbody>
+          <tr><td><b>样式</b></td><td>绿色（做多）/ 红色（做空）主按钮，最宽，字体 Bold</td></tr>
+          <tr><td><b>点击行为</b></td><td>触发 Bottom Sheet 从底部弹出，展示完整订单参数</td></tr>
+          <tr><td><b>Bottom Sheet 内容</b></td><td>交易对/方向/仓位金额/止损价/止盈价/<b>最大亏损（红色大字）</b>/风控状态</td></tr>
+          <tr><td><b>风控校验</b></td><td>Bottom Sheet 弹出时立即调用 POST /ai/v1/risk-check，返回 PASSED/WARNING/REJECTED</td></tr>
+          <tr><td><b>REJECTED 状态</b></td><td>红色警告背景，「✗ 已拒绝」，无确认按钮，只有「修改参数」和「取消」</td></tr>
+          <tr><td><b>WARNING 状态</b></td><td>琥珀色警告，显示原因，有「⚠ 仍要下单」和「修改参数」按钮</td></tr>
+          <tr><td><b>PASSED 状态</b></td><td>绿色「✓ 风控通过」，「确认下单 →」主按钮可点</td></tr>
+          <tr><td><b>确认下单后</b></td><td>调用 POST /ai/v1/order/confirm，提交成功后 Toast 提示，AI 发出跟进消息</td></tr>
+          <tr><td><b>必须要求</b></td><td>用户必须主动点「确认下单」才能执行，AI 不能自动下单，不允许跳过 Bottom Sheet</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>按钮二：改参数</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>属性</th><th>规格</th></tr></thead>
+        <tbody>
+          <tr><td><b>样式</b></td><td>次要按钮，灰色边框</td></tr>
+          <tr><td><b>点击行为</b></td><td>计划卡片切换为「可编辑模式」</td></tr>
+          <tr><td><b>可编辑字段</b></td><td>止损价（输入框）、仓位%（滑动条 1%–20%）</td></tr>
+          <tr><td><b>不可编辑字段</b></td><td>交易对、方向（灰色只读）</td></tr>
+          <tr><td><b>实时联动</b></td><td>修改止损价后实时重算：R 值、最大亏损、建议仓位（前端计算，不请求 API）</td></tr>
+          <tr><td><b>修改后验证</b></td><td>R 值 &lt; 1.2 显示红色警告「盈亏比过低，不建议执行」，按钮变灰</td></tr>
+          <tr><td><b>保存修改</b></td><td>点「应用修改」→ 调用 PATCH /ai/v1/trade-plan/{planId} 更新参数 → 卡片切回只读模式</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>按钮三：分析逻辑</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>属性</th><th>规格</th></tr></thead>
+        <tbody>
+          <tr><td><b>样式</b></td><td>文字按钮，最小，「分析」或「为什么」</td></tr>
+          <tr><td><b>点击行为</b></td><td>发送「为什么 [方向] [交易对]？」到 AI 对话流</td></tr>
+          <tr><td><b>AI 返回内容</b></td><td>用自然语言解释：趋势方向 + 支撑结构 + 资金信号 + 当前 Score 各维度得分</td></tr>
+          <tr><td><b>返回格式</b></td><td>纯文字消息（无计划卡片），末尾附「[再次生成计划]」按钮</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>按钮四：观望 / 不做（仅 Score &lt; 60 时显示）</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>属性</th><th>规格</th></tr></thead>
+        <tbody>
+          <tr><td><b>显示条件</b></td><td>Score &lt; 60，AI 返回观望建议时</td></tr>
+          <tr><td><b>样式</b></td><td>「好的，继续观察」灰色文字按钮</td></tr>
+          <tr><td><b>点击行为</b></td><td>发送「收到，继续观察 [交易对]」，AI 回复「已记录，有新信号时我会通知你」</td></tr>
+          <tr><td><b>后续动作</b></td><td>将该标的加入用户关注列表，Score 变化 &gt;10 时主动推送</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- AI 再平衡 -->
+    <div class="section" id="ai-rebalance">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 05</span>
+        <div><div class="chapter-title">AI 再平衡算法</div><div class="chapter-sub">Step 1 / 2 / 3 完整逻辑 · 从诊断到执行</div></div>
+      </div>
+
+      <h2>触发条件</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>触发方式</th><th>逻辑</th></tr></thead>
+        <tbody>
+          <tr><td>用户输入「再平衡/优化仓位/风险太高」等</td><td>Intent 识别为 rebalance，调用再平衡算法</td></tr>
+          <tr><td>账户健康扫描 CTA 点击「减仓方案」</td><td>自动触发</td></tr>
+          <tr><td>账户总风险 &gt; 70% 时 AI 主动推送</td><td>后端事件触发</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>再平衡算法（三步诊断 + 方案生成）</h2>
+
+      <h3>诊断阶段（生成方案前）</h3>
+      <div class="code-wrap"><div class="code-header"><span class="code-lang">RebalanceService.java — 诊断逻辑</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+<pre><span class="kw">public</span> RebalanceDiagnosis <span class="fn">diagnose</span>(String userId) {
+    List&lt;Position&gt; positions = <span class="fn">getUserPositions</span>(userId);
+    BigDecimal balance = <span class="fn">getUserBalance</span>(userId);
+    RiskSnapshot risk = <span class="fn">calculateRisk</span>(positions, balance);
+
+    List&lt;RebalanceStep&gt; steps = <span class="kw">new</span> ArrayList&lt;&gt;();
+
+    <span class="cm">// 诊断1：集中度超标（单标的 > 当前风险模式上限）</span>
+    positions.stream()
+        .filter(p -> p.getConcentration().compareTo(modeLimit.getMaxConcentration()) > <span class="num">0</span>)
+        .forEach(p -> steps.add(RebalanceStep.REDUCE_POSITION(p)));
+
+    <span class="cm">// 诊断2：杠杆过高（> 推荐型50x，或强平距离 < 20%）</span>
+    positions.stream()
+        .filter(p -> p.getLeverage() > <span class="num">50</span> || p.getLiquidationDistance() &lt; <span class="num">0.20</span>)
+        .forEach(p -> steps.add(RebalanceStep.REDUCE_LEVERAGE(p)));
+
+    <span class="cm">// 诊断3：有可加仓机会（Score ≥ 60 且当前无持仓/低配）</span>
+    <span class="fn">getTopOpportunities</span>(userId).stream()
+        .filter(o -> o.getScore() >= <span class="num">60</span> && !positions.contains(o.getSymbol()))
+        .findFirst()
+        .ifPresent(o -> steps.add(RebalanceStep.ADD_POSITION(o)));
+
+    <span class="kw">return new</span> RebalanceDiagnosis(steps, risk);
+}</pre></div>
+
+      <h2>Step 1 / 2 / 3 规格（方案输出）</h2>
+      <div class="box amber"><div class="box-icon">📐</div><div class="box-body"><p>Step 数量由诊断结果决定，最少 1 步，最多 4 步。每步必须是可独立执行的操作，用户可以选择只执行部分步骤。</p></div></div>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Step 类型</th><th>触发条件</th><th>内容规格</th><th>执行按钮</th></tr></thead>
+        <tbody>
+          <tr><td><b>REDUCE_POSITION（减仓）</b></td><td>持仓集中度 &gt; 模式上限（推荐型 &gt; 40%）</td><td>「[交易对] 减仓 X%，释放 $Y 风险敞口」，X = (当前集中度 - 目标集中度) / 当前集中度 × 100</td><td>[执行减仓] → Bottom Sheet 确认</td></tr>
+          <tr><td><b>REDUCE_LEVERAGE（降杠杆）</b></td><td>杠杆 &gt; 50x 或强平距离 &lt; 20%</td><td>「[交易对] 杠杆从 Nx → Mx，强平价从 $A → $B」，目标杠杆 = min(当前杠杆/2, 50x)</td><td>[执行降杠杆] → Bottom Sheet 确认</td></tr>
+          <tr><td><b>ADD_POSITION（加仓机会）</b></td><td>有 Score ≥ 60 的机会且余额充足</td><td>「可加仓 [交易对]，Score X，建议仓位 Y%」，直接嵌入 TradePlanCard</td><td>[一键执行] → Bottom Sheet 确认</td></tr>
+          <tr><td><b>SET_STOPLOSS（设止损）</b></td><td>持仓无止损且风险模式为保守/推荐</td><td>「[交易对] 建议设置止损 $X（1.5×ATR 位置）」</td><td>[设置止损] → 调用 TP/SL 接口</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>再平衡方案卡片 UI 规格</h2>
+      <div class="code-wrap"><div class="code-header"><span class="code-lang">再平衡消息输出结构（JSON → Flutter 渲染）</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+<pre>{
+  <span class="str">"type"</span>: <span class="str">"rebalance_plan"</span>,
+  <span class="str">"summary"</span>: <span class="str">"执行后账户风险：74% → 52%，期望值提升 +18%"</span>,
+  <span class="str">"risk_before"</span>: <span class="num">74</span>,
+  <span class="str">"risk_after"</span>: <span class="num">52</span>,
+  <span class="str">"steps"</span>: [
+    {
+      <span class="str">"step_no"</span>: <span class="num">1</span>,
+      <span class="str">"type"</span>: <span class="str">"REDUCE_POSITION"</span>,
+      <span class="str">"symbol"</span>: <span class="str">"BTCUSDT"</span>,
+      <span class="str">"description"</span>: <span class="str">"BTC 减仓 15%，释放 $1,800 风险敞口"</span>,
+      <span class="str">"reduce_pct"</span>: <span class="num">15</span>,
+      <span class="str">"release_risk_pct"</span>: <span class="num">7</span>,
+      <span class="str">"action_type"</span>: <span class="str">"partial_close"</span>,
+      <span class="str">"plan_id"</span>: <span class="str">"plan_xxx"</span>   <span class="cm">// 关联的执行计划</span>
+    },
+    {
+      <span class="str">"step_no"</span>: <span class="num">2</span>,
+      <span class="str">"type"</span>: <span class="str">"REDUCE_LEVERAGE"</span>,
+      <span class="str">"symbol"</span>: <span class="str">"BTCUSDT"</span>,
+      <span class="str">"description"</span>: <span class="str">"BTC 杠杆 100x → 50x，强平价 $59,845 → $61,200"</span>,
+      <span class="str">"current_leverage"</span>: <span class="num">100</span>,
+      <span class="str">"target_leverage"</span>: <span class="num">50</span>,
+      <span class="str">"action_type"</span>: <span class="str">"adjust_leverage"</span>
+    },
+    {
+      <span class="str">"step_no"</span>: <span class="num">3</span>,
+      <span class="str">"type"</span>: <span class="str">"ADD_POSITION"</span>,
+      <span class="str">"symbol"</span>: <span class="str">"ETHUSDT"</span>,
+      <span class="str">"description"</span>: <span class="str">"ETH 可加仓至 12%，Score 82，R=2.4"</span>,
+      <span class="str">"trade_plan"</span>: { <span class="str">"entry"</span>: <span class="num">3420</span>, <span class="str">"sl"</span>: <span class="num">3310</span>, <span class="str">"tp1"</span>: <span class="num">3680</span> }
+    }
+  ],
+  <span class="str">"actions"</span>: [
+    {<span class="str">"label"</span>: <span class="str">"一键全部执行"</span>, <span class="str">"type"</span>: <span class="str">"execute_all"</span>},
+    {<span class="str">"label"</span>: <span class="str">"自定义执行"</span>, <span class="str">"type"</span>: <span class="str">"custom"</span>}
+  ]
+}</pre></div>
+
+      <h2>「一键全部执行」行为</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>步骤</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>弹出汇总 Bottom Sheet，展示所有步骤的参数摘要 + 总最大亏损</td></tr>
+          <tr><td>2</td><td>风控引擎统一校验所有步骤</td></tr>
+          <tr><td>3</td><td>用户点「确认全部执行」</td></tr>
+          <tr><td>4</td><td>按 Step 顺序串行执行（Step 1 完成后才执行 Step 2），每步返回结果</td></tr>
+          <tr><td>5</td><td>全部完成后 AI 发出总结消息：「再平衡完成，账户风险已从 74% 降至 52%」</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 坏习惯分析 -->
+    <div class="section" id="ai-habits">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 06</span>
+        <div><div class="chapter-title">坏习惯分析算法</div><div class="chapter-sub">4种习惯识别 · 量化损失 · 纪律护盾</div></div>
+      </div>
+
+      <h2>分析数据范围</h2>
+      <p>取最近 <b>30 笔已平仓交易</b>，从 <code>ai_order_log</code> 和平台历史交易表联合查询，字段包括：入场价、出场价、入场时间、杠杆、持仓时长、盈亏、止损是否执行。</p>
+
+      <h2>4种习惯识别规则</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>习惯类型</th><th>识别逻辑</th><th>统计指标</th><th>触发阈值</th></tr></thead>
+        <tbody>
+          <tr><td><b>NIGHT_TRADING</b><br>夜间交易</td><td>入场时间在 01:00–04:00（用户本地时间）</td><td>发生次数 / 夜间交易胜率 / 平均亏损</td><td>近30笔中 ≥ 3次，且胜率 &lt; 45%</td></tr>
+          <tr><td><b>CHASING</b><br>追涨杀跌</td><td>做多时入场价 &gt; 该标的近 4H EMA20 的 1.5%（追高），或做空时入场价 &lt; EMA20 - 1.5%（追跌）</td><td>追单次数 / 追单亏损率 / 平均亏损金额</td><td>追单亏损率 &gt; 55%</td></tr>
+          <tr><td><b>EARLY_TP</b><br>止盈过早</td><td>持仓时长 &lt; 该用户平均持仓时长 × 50%，且出场时价格后续在 4H 内继续向有利方向运动 &gt;1.5%</td><td>提前止盈次数 / 损失的潜在收益%</td><td>近30笔中 ≥ 5次</td></tr>
+          <tr><td><b>HIGH_LEVERAGE</b><br>高杠杆偏好</td><td>杠杆 &gt; 20x 的交易中，最大回撤 &gt; 该用户低杠杆交易最大回撤的 2 倍</td><td>高杠杆使用频率 / 回撤放大系数</td><td>高杠杆笔数占比 &gt; 40%</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>输出规格（消息内容）</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>区块</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>标题行</td><td>「AI 坏习惯分析（最近 30 笔）：发现 N 个需要注意的习惯」</td></tr>
+          <tr><td>每条习惯</td><td>红色/黄色圆点 + 习惯名称（加粗）+ 量化数据 + 建议（1句）</td></tr>
+          <tr><td>红点</td><td>亏损率 &gt; 60% 或损失 &gt; 账户 3%</td></tr>
+          <tr><td>黄点</td><td>亏损率 40%–60% 或损失适中</td></tr>
+          <tr><td>绿点</td><td>改善中（与上次分析相比亏损率下降）</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>「启用纪律护盾」按钮</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>习惯类型</th><th>护盾效果（后端规则）</th><th>用户可关闭</th></tr></thead>
+        <tbody>
+          <tr><td>NIGHT_TRADING</td><td>1:00–4:00 尝试下单时，AI 强制弹出提示「你的夜间胜率 X%，确认继续？」需二次确认</td><td>是，可在设置关闭</td></tr>
+          <tr><td>CHASING</td><td>入场价与 EMA20 偏差 &gt;1.5% 时，AI 在下单前警告「疑似追涨，历史亏损率 X%」</td><td>是</td></tr>
+          <tr><td>EARLY_TP</td><td>持仓时长不足平均时长 50% 时关闭仓位，AI 提示「你有提前止盈的习惯，确认平仓？」</td><td>是</td></tr>
+          <tr><td>HIGH_LEVERAGE</td><td>杠杆 &gt;20x 时 AI 额外警告「你在高杠杆下的最大回撤是低杠杆的 X 倍」</td><td>是</td></tr>
+        </tbody>
+      </table></div>
+      <div class="box green"><div class="box-icon">💡</div><div class="box-body"><p>护盾设置存储在 <code>user_risk_profile.habit_shields</code> JSON 字段中，每种习惯独立开关。护盾开启不阻止下单，只增加一次确认提示。</p></div></div>
+    </div>
+
+    <!-- 主动推送规则 -->
+    <div class="section" id="ai-push">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">AI · 07</span>
+        <div><div class="chapter-title">主动推送规则</div><div class="chapter-sub">6种事件触发 · 消息内容 · 冷却机制</div></div>
+      </div>
+      <div class="box blue"><div class="box-icon">📡</div><div class="box-body"><p>主动推送是小龙虾「主动服务」体验的核心。所有推送必须有明确的 CTA 按钮，不允许发送纯文字通知。</p></div></div>
+
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>事件类型</th><th>触发条件</th><th>冷却时间</th><th>消息内容</th><th>CTA 按钮</th></tr></thead>
+        <tbody>
+          <tr><td><b>强平预警</b></td><td>持仓强平距离 &lt; 20%（每 30s 检查一次）</td><td>同一持仓 30分钟</td><td>⚠ [交易对] 强平价 $X，当前 $Y，距离 Z%，请注意风险</td><td>[立即减仓] [查看方案]</td></tr>
+          <tr><td><b>紧急强平预警</b></td><td>持仓强平距离 &lt; 10%</td><td>同一持仓 10分钟</td><td>🔴 紧急！[交易对] 距强平仅 Z%，建议立即处理</td><td>[紧急减仓] [加保证金]</td></tr>
+          <tr><td><b>新高分机会</b></td><td>有标的 Score 从 &lt;60 升至 ≥75（Score 变化 &gt;15分）</td><td>同一标的 1小时</td><td>[交易对] Trade Score 升至 X，[方向]，R=Y，置信度 Z%</td><td>[生成计划] [查看详情]</td></tr>
+          <tr><td><b>账户风险超阈</b></td><td>总风险从 &lt;70% 升至 &gt;70%</td><td>4小时</td><td>账户风险升至 X%（偏高），建议检查仓位配置</td><td>[查看再平衡方案]</td></tr>
+          <tr><td><b>连续亏损</b></td><td>当日连续亏损 N 笔（N 由风险模式决定：保守2/推荐3/激进5）</td><td>当日一次</td><td>今日已连续亏损 N 笔，建议暂停交易冷静 30 分钟</td><td>[暂停交易] [继续]</td></tr>
+          <tr><td><b>日亏损接近熔断</b></td><td>当日亏损达到熔断线 80%（保守型 4%/推荐型 8%/激进型 12%）</td><td>当日一次</td><td>今日亏损已达 $X（接近上限 $Y），请注意控制风险</td><td>[查看今日表现] [调整设置]</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>推送实现方式</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>场景</th><th>实现方式</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>App 在前台</td><td>直接在小龙虾对话流中插入新消息，带动效</td><td>最高</td></tr>
+          <tr><td>App 在后台</td><td>通过 FCM 推送，点击后打开 App 并跳转对话流</td><td>高</td></tr>
+          <tr><td>App 未安装推送权限</td><td>App 打开时（下次冷启动）在健康扫描中展示</td><td>低</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>强平预警检查逻辑（Java 后台任务）</h2>
+      <div class="code-wrap"><div class="code-header"><span class="code-lang">LiquidationMonitorJob.java</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+<pre><span class="ann">@Scheduled</span>(fixedRate = <span class="num">30000</span>) <span class="cm">// 每30秒执行</span>
+<span class="kw">public void</span> <span class="fn">checkLiquidationRisk</span>() {
+    List&lt;Position&gt; allPositions = positionRepo.<span class="fn">findAllOpen</span>();
+
+    allPositions.parallelStream().forEach(pos -> {
+        BigDecimal currentPrice = marketDataService.<span class="fn">getPrice</span>(pos.getSymbol());
+        <span class="kw">double</span> distance = <span class="fn">calcLiquidationDistance</span>(currentPrice, pos.getLiquidationPrice());
+
+        <span class="kw">if</span> (distance &lt; <span class="num">0.10</span>) {
+            <span class="cm">// 紧急预警，10分钟冷却</span>
+            String key = <span class="str">"liq_alert:urgent:"</span> + pos.getUserId() + <span class="str">":"</span> + pos.getSymbol();
+            <span class="kw">if</span> (!redis.<span class="fn">exists</span>(key)) {
+                pushService.<span class="fn">sendUrgentAlert</span>(pos, distance);
+                redis.<span class="fn">setex</span>(key, <span class="num">600</span>, <span class="str">"1"</span>); <span class="cm">// 10min 冷却</span>
+            }
+        } <span class="kw">else if</span> (distance &lt; <span class="num">0.20</span>) {
+            <span class="cm">// 普通预警，30分钟冷却</span>
+            String key = <span class="str">"liq_alert:normal:"</span> + pos.getUserId() + <span class="str">":"</span> + pos.getSymbol();
+            <span class="kw">if</span> (!redis.<span class="fn">exists</span>(key)) {
+                pushService.<span class="fn">sendLiquidationAlert</span>(pos, distance);
+                redis.<span class="fn">setex</span>(key, <span class="num">1800</span>, <span class="str">"1"</span>); <span class="cm">// 30min 冷却</span>
+            }
+        }
+    });
+}</pre></div>
+
+      <div class="box green"><div class="box-icon">🤖</div><div class="box-body"><p><b>给 Java 研发的 Claude 提示词（AI 功能实现）：</b><br>我是 Java Spring Boot 研发，要实现 Aivora 所有 AI 功能。请根据 AI·01-07 的完整规格，帮我生成：1. RebalanceService.java（再平衡三步算法）2. TradeHabitAnalysisService.java（4种坏习惯识别）3. LiquidationMonitorJob.java（强平预警定时任务）4. PushNotificationService.java（FCM 推送封装）</p></div></div>
+    </div>
+
+    <hr class="section-div">
+
+    <!-- ═══ TRD 技术栈 ═══ -->
+    <div class="section" id="trd-stack">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">TRD · 01</span>
+        <div><div class="chapter-title">技术栈选型</div><div class="chapter-sub">Flutter · Java Spring Boot · Go · vLLM</div></div>
+      </div>
+
+      <div class="box blue"><div class="box-icon">ℹ</div><div class="box-body"><p>行情数据来自 <b>Aivora 自有撮合引擎</b>，Go 服务订阅内部 WebSocket，不使用任何外部行情 API。</p></div></div>
+
+      <h2>前端 — Flutter</h2>
+      <span class="role-badge flutter">Flutter 研发</span>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>模块</th><th>库/版本</th><th>用途</th><th>文档</th></tr></thead>
+        <tbody>
+          <tr><td><b>框架</b></td><td class="td-mono td-blue">Flutter 3.x + Dart</td><td>全平台，现有工程继续</td><td><a href="https://docs.flutter.dev" target="_blank">docs.flutter.dev ↗</a></td></tr>
+          <tr><td><b>状态管理</b></td><td class="td-mono">Riverpod 2.x</td><td>AI 消息流、账户状态、风险数据全局管理</td><td><a href="https://riverpod.dev" target="_blank">riverpod.dev ↗</a></td></tr>
+          <tr><td><b>网络</b></td><td class="td-mono">Dio + Retrofit</td><td>REST API，统一注入 JWT Token</td><td><a href="https://pub.dev/packages/dio" target="_blank">pub.dev/dio ↗</a></td></tr>
+          <tr><td><b>WebSocket</b></td><td class="td-mono">web_socket_channel</td><td>连接 Go 内部行情服务</td><td><a href="https://pub.dev/packages/web_socket_channel" target="_blank">pub.dev ↗</a></td></tr>
+          <tr><td><b>图表</b></td><td class="td-mono">fl_chart</td><td>资产分布、PnL 折线、风险仪表盘</td><td><a href="https://pub.dev/packages/fl_chart" target="_blank">pub.dev ↗</a></td></tr>
+          <tr><td><b>动画</b></td><td class="td-mono">Lottie</td><td>小龙虾脉冲动画</td><td><a href="https://pub.dev/packages/lottie" target="_blank">pub.dev ↗</a></td></tr>
+          <tr><td><b>推送</b></td><td class="td-mono">firebase_messaging</td><td>接收 FCM 强平预警、新机会</td><td><a href="https://firebase.flutter.dev/docs/messaging/overview" target="_blank">firebase.flutter.dev ↗</a></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>后端 — Java Spring Boot</h2>
+      <span class="role-badge java">Java 研发</span>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>模块</th><th>框架/库</th><th>用途</th><th>文档</th></tr></thead>
+        <tbody>
+          <tr><td><b>主框架</b></td><td class="td-mono td-orange">Spring Boot 3.x + JDK 17</td><td>AI Gateway、风控引擎（独立服务）</td><td><a href="https://spring.io/projects/spring-boot" target="_blank">spring.io ↗</a></td></tr>
+          <tr><td><b>vLLM 调用</b></td><td class="td-mono">OkHttp3</td><td>HTTP 调用 vLLM OpenAI 兼容接口</td><td><a href="https://square.github.io/okhttp/" target="_blank">square.github.io ↗</a></td></tr>
+          <tr><td><b>数据库</b></td><td class="td-mono">MySQL 8.x + MyBatis Plus</td><td>AI 计划、下单日志、坏习惯记录</td><td><a href="https://baomidou.com" target="_blank">baomidou.com ↗</a></td></tr>
+          <tr><td><b>缓存</b></td><td class="td-mono">Redis 7.x + Redisson</td><td>行情缓存 3s TTL，会话上下文 30min</td><td><a href="https://redis.io/docs" target="_blank">redis.io ↗</a></td></tr>
+          <tr><td><b>技术指标</b></td><td class="td-mono td-green">TA4J 0.16</td><td>ATR/EMA/RSI，Trade Score 算法核心依赖</td><td><a href="https://github.com/ta4j/ta4j" target="_blank">github.com/ta4j ↗</a></td></tr>
+          <tr><td><b>接口文档</b></td><td class="td-mono">Knife4j</td><td>Swagger 增强，自动生成 API 文档</td><td><a href="https://doc.xiaominfo.com" target="_blank">doc.xiaominfo.com ↗</a></td></tr>
+          <tr><td><b>监控</b></td><td class="td-mono">Actuator + Prometheus + Grafana</td><td>AI 响应 P90、风控拦截率 Dashboard</td><td><a href="https://grafana.com/docs" target="_blank">grafana.com ↗</a></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Go — 行情 WebSocket 服务</h2>
+      <span class="role-badge go">Go 研发</span>
+      <div class="box amber"><div class="box-icon">⚡</div><div class="box-body"><p>Go 研发职责严格限定：<b>仅做内部行情 WebSocket 服务</b>，订阅自有撮合引擎推送，转发给 Flutter 客户端。预计 2 天完成。</p></div></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>模块</th><th>技术</th><th>用途</th><th>文档</th></tr></thead>
+        <tbody>
+          <tr><td><b>框架</b></td><td class="td-mono td-teal">Go 1.21 + Gin</td><td>轻量 HTTP + WebSocket 服务</td><td><a href="https://go.dev/doc/" target="_blank">go.dev ↗</a></td></tr>
+          <tr><td><b>WebSocket</b></td><td class="td-mono">gorilla/websocket</td><td>客户端连接管理</td><td><a href="https://github.com/gorilla/websocket" target="_blank">github.com/gorilla ↗</a></td></tr>
+          <tr><td><b>行情数据源</b></td><td class="td-mono td-green">自有撮合引擎 WebSocket</td><td>内部地址由运维提供，环境变量 INTERNAL_FEED_URL</td><td>内部文档</td></tr>
+          <tr><td><b>并发</b></td><td class="td-mono">Goroutine + Channel</td><td>支持 10K+ 并发连接</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ TRD 系统架构 ═══ -->
+    <div class="section" id="trd-arch">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">TRD · 02</span>
+        <div><div class="chapter-title">系统架构</div><div class="chapter-sub">AI 叠加层 · 意图识别 · 模型路由</div></div>
+      </div>
+
+      <h2>分层架构</h2>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">Architecture</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre>Flutter App  ──→  AI Gateway (Spring Boot)  ──→  AI Router
+                         │                              │
+                         ↓                              ├── Qwen2.5-7B  (本地 vLLM，chat)
+                  Risk Engine ←───────────────────────  ├── Qwen2.5-14B (本地 vLLM，trade_plan)
+                         │                              ├── DeepSeek API (云，habit_analysis)
+                         ↓                              └── GPT-4.1 API  (云，VIP 用户 ≤5%)
+              Tool Layer (Java)
+              ├── getMarketData()      ← 自有行情服务（Redis 缓存 3s）
+              ├── getUserAssets()      ← 现有账户接口
+              ├── getUserPositions()   ← 现有持仓接口
+              ├── calculateRisk()      ← TA4J + 风控规则
+              ├── generateTradePlan()  ← TA4J ATR + vLLM
+              └── placeOrder()        ← 包装现有下单接口（必经 Risk Engine）
+
+Go WebSocket Service  ──→  自有撮合引擎 (内部)  ──→  Flutter (行情推送)</pre>
+      </div>
+
+      <h2>AI Router 意图识别规则</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Intent</th><th>触发关键词示例</th><th>选用模型</th><th>工具调用</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono">chat</td><td>什么是/怎么/解释</td><td class="td-green">Qwen 7B（本地）</td><td>无</td></tr>
+          <tr><td class="td-mono">market_analysis</td><td>行情/结构/怎么看</td><td class="td-green">Qwen 7B（本地）</td><td>getMarketData()</td></tr>
+          <tr><td class="td-mono">asset_analysis</td><td>持仓/仓位/盈亏</td><td class="td-green">Qwen 14B（本地）</td><td>getUserPositions() + calculateRisk()</td></tr>
+          <tr><td class="td-mono"><b>trade_plan</b></td><td>计划/做多/做空/建议</td><td class="td-green"><b>Qwen 14B（本地）</b></td><td><b>全部 6 个工具</b></td></tr>
+          <tr><td class="td-mono td-red"><b>place_order</b></td><td>下单/开仓/执行</td><td class="td-red"><b>14B + 风控前置</b></td><td><b>placeOrder()（必经 Risk Engine）</b></td></tr>
+          <tr><td class="td-mono">habit_analysis</td><td>坏习惯/复盘/分析</td><td class="td-amber">DeepSeek（云）</td><td>getTradeHistory() + calcHabits()</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ TRD API ═══ -->
+    <div class="section" id="trd-api">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">TRD · 03</span>
+        <div><div class="chapter-title">API 接口规范</div><div class="chapter-sub">完整 Request / Response 示例</div></div>
+      </div>
+
+      <h2>AI Chat 统一入口</h2>
+      <div class="api-endpoint">
+        <div class="api-line"><span class="api-method post">POST</span><span class="api-url">/ai/v1/chat</span></div>
+        <div class="api-desc">Header: <code>Authorization: Bearer {jwt}</code></div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">Request JSON</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre>{
+  <span class="str">"message"</span>: <span class="str">"帮我做 ETH 做多计划"</span>,
+  <span class="str">"session_id"</span>: <span class="str">"uuid_xxx"</span>,        <span class="cm">// Redis TTL 30min，保持上下文</span>
+  <span class="str">"context"</span>: {
+    <span class="str">"risk_mode"</span>: <span class="str">"recommended"</span>,    <span class="cm">// conservative|recommended|aggressive|off</span>
+    <span class="str">"vip_level"</span>: <span class="num">1</span>
+  }
+}</pre>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">Response JSON</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre>{
+  <span class="str">"message_id"</span>: <span class="str">"msg_xxx"</span>,
+  <span class="str">"intent"</span>: <span class="str">"trade_plan"</span>,
+  <span class="str">"content"</span>: <span class="str">"发现 ETH 高分机会..."</span>,
+  <span class="str">"cards"</span>: [{
+    <span class="str">"type"</span>: <span class="str">"trade_plan"</span>,
+    <span class="str">"symbol"</span>: <span class="str">"ETHUSDT"</span>, <span class="str">"direction"</span>: <span class="str">"LONG"</span>,
+    <span class="str">"entry"</span>: <span class="num">3420.0</span>, <span class="str">"stop_loss"</span>: <span class="num">3310.0</span>,
+    <span class="str">"tp1"</span>: <span class="num">3680.0</span>,  <span class="str">"tp2"</span>: <span class="num">3820.0</span>,
+    <span class="str">"size_pct"</span>: <span class="num">8.2</span>, <span class="str">"r_ratio"</span>: <span class="num">2.4</span>, <span class="str">"trade_score"</span>: <span class="num">82</span>
+  }],
+  <span class="str">"actions"</span>: [
+    {<span class="str">"label"</span>:<span class="str">"一键开多"</span>, <span class="str">"type"</span>:<span class="str">"place_order"</span>, <span class="str">"plan_id"</span>:<span class="str">"plan_xxx"</span>},
+    {<span class="str">"label"</span>:<span class="str">"修改参数"</span>, <span class="str">"type"</span>:<span class="str">"edit_plan"</span>}
+  ],
+  <span class="str">"risk_check"</span>: {<span class="str">"passed"</span>: <span class="kw">true</span>, <span class="str">"warnings"</span>: []}
+}</pre>
+      </div>
+
+      <h2>下单确认接口</h2>
+      <div class="api-endpoint">
+        <div class="api-line"><span class="api-method post">POST</span><span class="api-url">/ai/v1/order/confirm</span></div>
+        <div class="api-desc" style="color:var(--red)">⚠ 服务端风控校验，前端无法绕过</div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">Request / Response</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="cm">// Request</span>
+{ <span class="str">"plan_id"</span>: <span class="str">"plan_xxx"</span>, <span class="str">"user_confirmed"</span>: <span class="kw">true</span> }
+
+<span class="cm">// Response</span>
+{
+  <span class="str">"order_id"</span>: <span class="str">"exchange_order_id"</span>,
+  <span class="str">"status"</span>: <span class="str">"SUBMITTED"</span>,
+  <span class="str">"risk_check_passed"</span>: <span class="kw">true</span>,
+  <span class="str">"warnings"</span>: [],
+  <span class="str">"executed_at"</span>: <span class="str">"2025-01-01T10:00:00Z"</span>
+}</pre>
+      </div>
+
+      <h2>WebSocket 行情协议（Go ↔ Flutter）</h2>
+      <span class="role-badge go">Go 研发</span>
+      <span class="role-badge flutter">Flutter 研发</span>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">WebSocket Protocol</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="cm">// 连接: wss://ticker.aivora.com/ws</span>
+
+<span class="cm">// 1. Flutter 订阅</span>
+{ <span class="str">"action"</span>: <span class="str">"subscribe"</span>, <span class="str">"symbols"</span>: [<span class="str">"BTCUSDT"</span>, <span class="str">"ETHUSDT"</span>] }
+
+<span class="cm">// 2. Go 推送（每 500ms）</span>
+{ <span class="str">"symbol"</span>:<span class="str">"ETHUSDT"</span>, <span class="str">"price"</span>:<span class="str">"3421.50"</span>, <span class="str">"change_pct"</span>:<span class="str">"+1.82"</span>, <span class="str">"ts"</span>:<span class="num">1704067200000</span> }
+
+<span class="cm">// 3. 心跳（60s 无数据）</span>
+{ <span class="str">"action"</span>: <span class="str">"ping"</span> }  →  { <span class="str">"action"</span>: <span class="str">"pong"</span> }</pre>
+      </div>
+    </div>
+
+    <!-- ═══ TRD 数据库 ═══ -->
+    <div class="section" id="trd-db">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">TRD · 04</span>
+        <div><div class="chapter-title">数据库设计</div><div class="chapter-sub">MySQL 建表 SQL，直接可用</div></div>
+      </div>
+      <span class="role-badge java">Java 研发</span>
+
+      <h3>ai_trade_plan — AI 生成的交易计划</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="kw">CREATE TABLE</span> <span class="cls">ai_trade_plan</span> (
+  id            <span class="kw">BIGINT</span>       PRIMARY KEY AUTO_INCREMENT,
+  user_id       <span class="kw">BIGINT</span>       NOT NULL,
+  symbol        <span class="kw">VARCHAR</span>(<span class="num">20</span>)  NOT NULL,            <span class="cm">-- ETHUSDT</span>
+  direction     <span class="kw">VARCHAR</span>(<span class="num">4</span>)   NOT NULL,            <span class="cm">-- LONG | SHORT</span>
+  entry_price   <span class="kw">DECIMAL</span>(<span class="num">20</span>,<span class="num">8</span>),
+  stop_loss     <span class="kw">DECIMAL</span>(<span class="num">20</span>,<span class="num">8</span>),
+  take_profit1  <span class="kw">DECIMAL</span>(<span class="num">20</span>,<span class="num">8</span>),
+  take_profit2  <span class="kw">DECIMAL</span>(<span class="num">20</span>,<span class="num">8</span>),
+  size_pct      <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>),                     <span class="cm">-- 建议仓位%</span>
+  r_ratio       <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>),
+  trade_score   <span class="kw">TINYINT UNSIGNED</span>,                 <span class="cm">-- 0-100</span>
+  model_used    <span class="kw">VARCHAR</span>(<span class="num">50</span>),                      <span class="cm">-- qwen-14b|deepseek|gpt-4.1</span>
+  reasoning     <span class="kw">TEXT</span>,
+  risk_mode     <span class="kw">VARCHAR</span>(<span class="num">20</span>),
+  status        <span class="kw">VARCHAR</span>(<span class="num">20</span>)  DEFAULT <span class="str">'PENDING'</span>,   <span class="cm">-- PENDING|CONFIRMED|CANCELLED</span>
+  created_at    <span class="kw">DATETIME</span>     DEFAULT NOW(),
+  <span class="kw">INDEX</span> idx_user_created (user_id, created_at)
+);</pre>
+      </div>
+
+      <h3>ai_order_log — AI 驱动的下单记录</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="kw">CREATE TABLE</span> <span class="cls">ai_order_log</span> (
+  id                  <span class="kw">BIGINT</span>      PRIMARY KEY AUTO_INCREMENT,
+  plan_id             <span class="kw">BIGINT</span>      NOT NULL,
+  user_id             <span class="kw">BIGINT</span>      NOT NULL,
+  exchange_order_id   <span class="kw">VARCHAR</span>(<span class="num">64</span>),
+  risk_check_passed   <span class="kw">BOOLEAN</span>     DEFAULT TRUE,
+  risk_warnings       <span class="kw">JSON</span>,
+  user_confirmed_at   <span class="kw">DATETIME</span>,
+  executed_at         <span class="kw">DATETIME</span>,
+  executed_price      <span class="kw">DECIMAL</span>(<span class="num">20</span>,<span class="num">8</span>),
+  pnl_final           <span class="kw">DECIMAL</span>(<span class="num">20</span>,<span class="num">8</span>),               <span class="cm">-- 平仓后回填</span>
+  created_at          <span class="kw">DATETIME</span>    DEFAULT NOW()
+);</pre>
+      </div>
+
+      <h3>user_risk_profile — 用户风险配置</h3>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="kw">CREATE TABLE</span> <span class="cls">user_risk_profile</span> (
+  user_id             <span class="kw">BIGINT</span>       PRIMARY KEY,
+  risk_mode           <span class="kw">VARCHAR</span>(<span class="num">20</span>)  DEFAULT <span class="str">'recommended'</span>,
+  max_risk_pct        <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>) DEFAULT <span class="num">2.0</span>,      <span class="cm">-- 1%-20%</span>
+  risk_off            <span class="kw">BOOLEAN</span>      DEFAULT FALSE,
+  risk_off_signed_at  <span class="kw">DATETIME</span>,
+  updated_at          <span class="kw">DATETIME</span>     DEFAULT NOW()
+);</pre>
+      </div>
+    </div>
+
+    <!-- ═══ TRD 风险引擎 ═══ -->
+    <div class="section" id="trd-risk">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">TRD · 05</span>
+        <div><div class="chapter-title">风险引擎参数</div><div class="chapter-sub">三档模式 · 1%–20% 单笔风险范围</div></div>
+      </div>
+      <span class="role-badge java">Java 研发</span>
+
+      <div class="risk-mode-grid">
+        <div class="risk-mode-card conservative">
+          <div class="rmc-title c">🛡 保守型</div>
+          <div class="rmc-row"><span class="rmc-key">单笔风险</span><span class="rmc-val" style="color:var(--blue)">1% – 5%</span></div>
+          <div class="rmc-row"><span class="rmc-key">杠杆上限</span><span class="rmc-val" style="color:var(--blue)">10x</span></div>
+          <div class="rmc-row"><span class="rmc-key">日亏损</span><span class="rmc-val" style="color:var(--blue)">5% 强制停</span></div>
+          <div class="rmc-row"><span class="rmc-key">R 值</span><span class="rmc-val" style="color:var(--blue)">≥ 2.0R</span></div>
+          <div class="rmc-row"><span class="rmc-key">AI 拦截</span><span class="rmc-val" style="color:var(--red)">REJECTED 强制</span></div>
+          <div class="rmc-row"><span class="rmc-key">连亏降仓</span><span class="rmc-val" style="color:var(--blue)">2笔 → ×0.5 强制</span></div>
+        </div>
+        <div class="risk-mode-card recommended">
+          <div class="rmc-title r">⭐ 推荐型（默认）</div>
+          <div class="rmc-row"><span class="rmc-key">单笔风险</span><span class="rmc-val" style="color:var(--green)">1% – 10%（默2%）</span></div>
+          <div class="rmc-row"><span class="rmc-key">杠杆上限</span><span class="rmc-val" style="color:var(--green)">50x</span></div>
+          <div class="rmc-row"><span class="rmc-key">日亏损</span><span class="rmc-val" style="color:var(--green)">10% 强提醒</span></div>
+          <div class="rmc-row"><span class="rmc-key">R 值</span><span class="rmc-val" style="color:var(--green)">≥ 1.5R</span></div>
+          <div class="rmc-row"><span class="rmc-key">AI 拦截</span><span class="rmc-val" style="color:var(--amber)">WARNING 可继续</span></div>
+          <div class="rmc-row"><span class="rmc-key">连亏降仓</span><span class="rmc-val" style="color:var(--green)">3笔 → ×0.7 建议</span></div>
+        </div>
+        <div class="risk-mode-card aggressive">
+          <div class="rmc-title a">⚡ 激进型</div>
+          <div class="rmc-row"><span class="rmc-key">单笔风险</span><span class="rmc-val" style="color:var(--orange)">1% – 20%</span></div>
+          <div class="rmc-row"><span class="rmc-key">杠杆上限</span><span class="rmc-val" style="color:var(--orange)">不限</span></div>
+          <div class="rmc-row"><span class="rmc-key">日亏损</span><span class="rmc-val" style="color:var(--orange)">15% 仅提示</span></div>
+          <div class="rmc-row"><span class="rmc-key">R 值</span><span class="rmc-val" style="color:var(--orange)">≥ 1.2R（警告）</span></div>
+          <div class="rmc-row"><span class="rmc-key">AI 拦截</span><span class="rmc-val" style="color:var(--green)">仅提示不拦截</span></div>
+          <div class="rmc-row"><span class="rmc-key">连亏降仓</span><span class="rmc-val" style="color:var(--orange)">5笔 → 仅提示</span></div>
+        </div>
+      </div>
+
+      <h2>核心公式（可复制）</h2>
+      <div class="formula">仓位 = 最大亏损金额 ÷ 止损距离</div>
+      <div class="formula">止损距离 = 1.5 × ATR(14)</div>
+      <div class="formula">止盈 T1 = 2.5 × ATR  ·  止盈 T2 = 4.0 × ATR</div>
+      <div class="formula">R = 止盈距离 ÷ 止损距离  （要求 ≥ 1.5R）</div>
+      <div class="formula">E = 胜率 × 平均盈利 − 败率 × 平均亏损  （E ≤ 0 不生成计划）</div>
+    </div>
+
+    <!-- ═══ 代码框架 ═══ -->
+    <div class="section" id="code-gateway">
+      <div class="chapter-div" style="border-top:2px solid var(--orange);">
+        <span class="chapter-num" style="color:var(--orange);background:var(--orange-d);border-color:rgba(249,115,22,.3)">CODE · 01</span>
+        <div><div class="chapter-title">AI Gateway Controller</div><div class="chapter-sub">Java Spring Boot — 直接可用骨架</div></div>
+      </div>
+      <span class="role-badge java">Java 研发</span>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">AIChatController.java</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/ai/v1"</span>)
+<span class="kw">public class</span> <span class="cls">AIChatController</span> {
+
+    <span class="ann">@PostMapping</span>(<span class="str">"/chat"</span>)
+    <span class="kw">public</span> ResponseEntity&lt;AIChatResponse&gt; <span class="fn">chat</span>(
+        <span class="ann">@RequestBody</span> AIChatRequest req,
+        <span class="ann">@RequestHeader</span>(<span class="str">"Authorization"</span>) String token) {
+
+        UserContext user = jwtService.<span class="fn">validate</span>(token);
+        IntentResult intent = aiRouter.<span class="fn">classify</span>(req.getMessage());
+        ToolContext toolCtx = toolDispatcher.<span class="fn">execute</span>(intent, user);
+        ModelResponse resp = modelSelector.<span class="fn">infer</span>(intent, toolCtx, user);
+        RiskCheckResult risk = riskEngine.<span class="fn">check</span>(resp, user);
+        <span class="kw">return</span> ResponseEntity.<span class="fn">ok</span>(responseBuilder.<span class="fn">build</span>(resp, risk));
+    }
+
+    <span class="ann">@PostMapping</span>(<span class="str">"/order/confirm"</span>)
+    <span class="kw">public</span> ResponseEntity&lt;OrderResponse&gt; <span class="fn">confirm</span>(
+        <span class="ann">@RequestBody</span> OrderConfirmRequest req,
+        <span class="ann">@RequestHeader</span>(<span class="str">"Authorization"</span>) String token) {
+
+        UserContext user = jwtService.<span class="fn">validate</span>(token);
+        RiskCheckResult risk = riskEngine.<span class="fn">checkBeforeOrder</span>(req, user); <span class="cm">// 服务端不可绕过</span>
+        <span class="kw">if</span> (risk.isRejected()) <span class="kw">return</span> ResponseEntity.<span class="fn">ok</span>(OrderResponse.<span class="fn">rejected</span>(risk));
+        OrderResult order = tradeService.<span class="fn">placeOrder</span>(req, user);
+        aiOrderLogService.<span class="fn">save</span>(req.getPlanId(), order, risk);
+        <span class="kw">return</span> ResponseEntity.<span class="fn">ok</span>(OrderResponse.<span class="fn">success</span>(order));
+    }
+}</pre>
+      </div>
+    </div>
+
+    <div class="section" id="code-risk">
+      <div class="chapter-div" style="border-top:2px solid var(--red);">
+        <span class="chapter-num" style="color:var(--red);background:var(--red-d);border-color:rgba(239,68,68,.3)">CODE · 02</span>
+        <div><div class="chapter-title">Risk Engine Service</div><div class="chapter-sub">Java — 三档风控逻辑</div></div>
+      </div>
+      <span class="role-badge java">Java 研发</span>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">RiskEngineService.java</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">RiskEngineService</span> {
+
+    <span class="kw">public</span> RiskCheckResult <span class="fn">checkBeforeOrder</span>(OrderRequest order, UserContext user) {
+        UserRiskProfile profile = riskProfileRepo.<span class="fn">findByUserId</span>(user.getId());
+        <span class="kw">if</span> (profile.isRiskOff()) <span class="kw">return</span> RiskCheckResult.<span class="fn">PASSED_NO_CHECK</span>();
+
+        BigDecimal balance = assetService.<span class="fn">getBalance</span>(user.getId());
+        BigDecimal maxLoss = balance.multiply(
+            profile.getMaxRiskPct().divide(BigDecimal.valueOf(<span class="num">100</span>)));
+
+        <span class="cm">// 1. 单笔最大风险（1% - 20%，由用户设置）</span>
+        BigDecimal estLoss = order.getSize().multiply(
+            order.getEntry().subtract(order.getStopLoss()).abs());
+        <span class="kw">if</span> (estLoss.compareTo(maxLoss) > <span class="num">0</span>) {
+            <span class="kw">return</span> profile.getRiskMode() == RiskMode.CONSERVATIVE
+                ? RiskCheckResult.<span class="fn">REJECTED</span>(<span class="str">"单笔风险超限 "</span> + maxLoss + <span class="str">" USDT"</span>)
+                : RiskCheckResult.<span class="fn">WARNING</span>(<span class="str">"单笔风险偏高，建议 ≤ "</span> + maxLoss);
+        }
+
+        <span class="cm">// 2. 日亏损熔断</span>
+        BigDecimal todayLoss = tradeLogRepo.<span class="fn">sumTodayLoss</span>(user.getId());
+        BigDecimal dailyLimit = balance.multiply(profile.getRiskMode().getDailyLossLimitPct()
+            .divide(BigDecimal.valueOf(<span class="num">100</span>)));
+        <span class="kw">if</span> (todayLoss.abs().compareTo(dailyLimit) > <span class="num">0</span>) {
+            <span class="kw">return</span> profile.getRiskMode() == RiskMode.CONSERVATIVE
+                ? RiskCheckResult.<span class="fn">REJECTED</span>(<span class="str">"今日亏损已达上限"</span>)
+                : RiskCheckResult.<span class="fn">WARNING</span>(<span class="str">"今日亏损偏高，请注意风险"</span>);
+        }
+
+        <span class="cm">// 3. R 值校验</span>
+        <span class="kw">double</span> rRatio = <span class="fn">calcRRatio</span>(order);
+        <span class="kw">if</span> (rRatio < profile.getRiskMode().getMinRRatio())
+            <span class="kw">return</span> RiskCheckResult.<span class="fn">WARNING</span>(<span class="str">"盈亏比 "</span> + rRatio + <span class="str">"R 低于建议值"</span>);
+
+        <span class="kw">return</span> RiskCheckResult.<span class="fn">PASSED</span>();
+    }
+}</pre>
+      </div>
+    </div>
+
+    <div class="section" id="code-score">
+      <div class="chapter-div" style="border-top:2px solid var(--amber);">
+        <span class="chapter-num" style="color:var(--amber);background:var(--amber-d);border-color:rgba(245,158,11,.3)">CODE · 03</span>
+        <div><div class="chapter-title">Trade Score Service</div><div class="chapter-sub">Java + TA4J — 5维度评分算法</div></div>
+      </div>
+      <span class="role-badge java">Java 研发</span>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">TradeScoreService.java</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">TradeScoreService</span> {
+
+    <span class="cm">// Trade Score = 趋势(25%) + 结构(20%) + 波动(20%) + 资金流向(15%) + R值(20%)</span>
+    <span class="kw">public int</span> <span class="fn">calculateScore</span>(String symbol, String direction) {
+        List&lt;Bar&gt; bars = marketDataService.<span class="fn">getKlines</span>(symbol, <span class="str">"4h"</span>, <span class="num">100</span>);
+        BarSeries series = <span class="kw">new</span> <span class="cls">BaseBarSeries</span>(bars);
+
+        <span class="cm">// 1. 趋势分 25% — EMA 金叉/死叉</span>
+        <span class="cls">EMAIndicator</span> ema20 = <span class="kw">new</span> <span class="cls">EMAIndicator</span>(<span class="kw">new</span> <span class="cls">ClosePriceIndicator</span>(series), <span class="num">20</span>);
+        <span class="cls">EMAIndicator</span> ema50 = <span class="kw">new</span> <span class="cls">EMAIndicator</span>(<span class="kw">new</span> <span class="cls">ClosePriceIndicator</span>(series), <span class="num">50</span>);
+        <span class="kw">int</span> trendScore = ema20.<span class="fn">getValue</span>(series.<span class="fn">getEndIndex</span>())
+            .isGreaterThan(ema50.<span class="fn">getValue</span>(series.<span class="fn">getEndIndex</span>())) ? <span class="num">25</span> : <span class="num">0</span>;
+
+        <span class="cm">// 2. 波动分 20% — ATR 适中区间</span>
+        <span class="cls">ATRIndicator</span> atr = <span class="kw">new</span> <span class="cls">ATRIndicator</span>(series, <span class="num">14</span>);
+        <span class="kw">double</span> atrPct = atr.<span class="fn">getValue</span>(series.<span class="fn">getEndIndex</span>()).doubleValue()
+            / series.<span class="fn">getLastBar</span>().<span class="fn">getClosePrice</span>().doubleValue();
+        <span class="kw">int</span> volatilityScore = (atrPct > <span class="num">0.01</span> && atrPct < <span class="num">0.04</span>) ? <span class="num">20</span> : <span class="num">10</span>;
+
+        <span class="cm">// 3. R 值分 20%</span>
+        <span class="kw">double</span> atrVal = atr.<span class="fn">getValue</span>(series.<span class="fn">getEndIndex</span>()).doubleValue();
+        <span class="kw">double</span> rRatio = (<span class="num">2.5</span> * atrVal) / (<span class="num">1.5</span> * atrVal); <span class="cm">// = 1.67</span>
+        <span class="kw">int</span> rScore = rRatio >= <span class="num">2.0</span> ? <span class="num">20</span> : rRatio >= <span class="num">1.5</span> ? <span class="num">15</span> : <span class="num">5</span>;
+
+        <span class="cm">// 结构分(20%) + 资金流向分(15%) — 从行情服务获取</span>
+        <span class="kw">int</span> structureScore = <span class="fn">calcStructureScore</span>(series);
+        <span class="kw">int</span> flowScore = <span class="fn">calcFlowScore</span>(symbol);
+
+        <span class="kw">return</span> trendScore + volatilityScore + rScore + structureScore + flowScore;
+    }
+}</pre>
+      </div>
+    </div>
+
+    <div class="section" id="code-flutter">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">CODE · 04</span>
+        <div><div class="chapter-title">Flutter Chat UI</div><div class="chapter-sub">Riverpod Provider 设计 + Widget 结构</div></div>
+      </div>
+      <span class="role-badge flutter">Flutter 研发</span>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">chat_provider.dart</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="cm">// 全局 Riverpod Provider 设计</span>
+
+<span class="cm">// 1. 行情 WebSocket 流（连接自有服务）</span>
+<span class="kw">final</span> tickerProvider = StreamProvider&lt;Map&lt;String, TickerData&gt;&gt;((ref) {
+  <span class="kw">return</span> WebSocketTickerService().<span class="fn">connect</span>(
+    url: <span class="str">'wss://ticker.aivora.com/ws'</span>
+  );
+});
+
+<span class="cm">// 2. AI 对话消息列表</span>
+<span class="kw">final</span> chatMessagesProvider =
+    StateNotifierProvider&lt;ChatNotifier, List&lt;ChatMessage&gt;&gt;(
+  (ref) => ChatNotifier(ref.<span class="fn">watch</span>(aiServiceProvider)),
+);
+
+<span class="cm">// 3. 账户风险状态</span>
+<span class="kw">final</span> accountRiskProvider = FutureProvider.autoDispose&lt;RiskSnapshot&gt;((ref) async {
+  <span class="kw">return</span> ref.<span class="fn">watch</span>(riskServiceProvider).<span class="fn">getCurrentRisk</span>();
+});
+
+<span class="cm">// 4. 用户风险模式</span>
+<span class="kw">final</span> riskModeProvider = StateProvider&lt;RiskMode&gt;(
+  (ref) => RiskMode.recommended, <span class="cm">// 默认推荐型</span>
+);
+
+<span class="cm">// 5. 金刚区显示状态</span>
+<span class="kw">final</span> kingKongVisibleProvider = StateProvider&lt;bool&gt;((ref) => <span class="kw">false</span>);</pre>
+      </div>
+    </div>
+
+    <div class="section" id="code-go">
+      <div class="chapter-div" style="border-top:2px solid var(--teal);">
+        <span class="chapter-num" style="color:var(--teal);background:var(--teal-d);border-color:rgba(20,184,166,.3)">CODE · 05</span>
+        <div><div class="chapter-title">Go WebSocket 行情服务</div><div class="chapter-sub">订阅自有撮合引擎 → 广播给 Flutter</div></div>
+      </div>
+      <span class="role-badge go">Go 研发</span>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">main.go</span><button class="copy-btn" onclick="copyCode(this)">⎘ 复制</button></div>
+        <pre><span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="str">"github.com/gin-gonic/gin"</span>
+    <span class="str">"github.com/gorilla/websocket"</span>
+    <span class="str">"sync"</span>; <span class="str">"time"</span>; <span class="str">"os"</span>
+)
+
+<span class="kw">var</span> upgrader = websocket.<span class="cls">Upgrader</span>{
+    CheckOrigin: <span class="kw">func</span>(r *http.Request) <span class="kw">bool</span> { <span class="kw">return true</span> },
+}
+
+<span class="kw">type</span> <span class="cls">Hub</span> <span class="kw">struct</span> {
+    clients <span class="kw">map</span>[*websocket.Conn]<span class="kw">bool</span>
+    mu      sync.RWMutex
+}
+
+<span class="cm">// 从自有撮合引擎订阅行情，地址来自环境变量 INTERNAL_FEED_URL</span>
+<span class="kw">func</span> (h *<span class="cls">Hub</span>) <span class="fn">subscribeInternalFeed</span>() {
+    internalURL := os.<span class="fn">Getenv</span>(<span class="str">"INTERNAL_FEED_URL"</span>) <span class="cm">// 由运维配置</span>
+    <span class="kw">for</span> {
+        conn, _, err := websocket.DefaultDialer.<span class="fn">Dial</span>(internalURL, <span class="kw">nil</span>)
+        <span class="kw">if</span> err != <span class="kw">nil</span> {
+            time.<span class="fn">Sleep</span>(<span class="num">3</span> * time.Second); <span class="kw">continue</span>
+        }
+        <span class="kw">for</span> {
+            _, msg, err := conn.<span class="fn">ReadMessage</span>()
+            <span class="kw">if</span> err != <span class="kw">nil</span> { conn.<span class="fn">Close</span>(); <span class="kw">break</span> }
+            h.<span class="fn">broadcast</span>(msg)
+        }
+    }
+}
+
+<span class="kw">func</span> (h *<span class="cls">Hub</span>) <span class="fn">broadcast</span>(msg []<span class="kw">byte</span>) {
+    h.mu.<span class="fn">RLock</span>(); <span class="kw">defer</span> h.mu.<span class="fn">RUnlock</span>()
+    <span class="kw">for</span> c := <span class="kw">range</span> h.clients { c.<span class="fn">WriteMessage</span>(websocket.TextMessage, msg) }
+}</pre>
+      </div>
+    </div>
+
+    <hr class="section-div">
+
+    <!-- ═══ 提示词库 ═══ -->
+    <div class="section" id="prompt-java">
+      <div class="chapter-div" style="border-top:2px solid var(--green);">
+        <span class="chapter-num">PROMPTS · Java</span>
+        <div><div class="chapter-title">Java 研发 Claude 提示词库</div><div class="chapter-sub">复制提示词 → 粘贴给 Claude → 直接出代码</div></div>
+      </div>
+      <span class="role-badge java">Java 研发</span>
+      <div class="box green"><div class="box-icon">🤖</div><div class="box-body"><p>使用方法：复制提示词 → 打开新的 Claude 对话 → 把提示词 + 本页面相关章节的内容一起粘贴 → 告诉 Claude 你的角色 → 获得完整代码</p></div></div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 J-01 · AI Gateway 完整实现</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Java Spring Boot 3.x 后端研发，负责 Aivora AI Gateway 模块。
+【技术栈】Spring Boot 3.x + JDK 17 + OkHttp3 + Redis + MySQL + MyBatis Plus
+【任务】基于以上代码骨架（AIChatController.java），帮我生成完整的 AI Gateway 实现，包括：
+
+1. AIChatController.java — 完整实现（含参数校验、异常处理、日志）
+2. AIRouterService.java — 意图识别（关键词匹配 + 正则，支持中英文）
+3. ModelSelectorService.java — 根据 intent + vip_level 选择模型
+4. LLMClientService.java — OkHttp3 调用 vLLM（POST /v1/chat/completions），支持 Fallback 到 DeepSeek
+5. AIChatRequest.java / AIChatResponse.java — DTO 类
+
+要求：
+- vLLM 地址从配置文件读取（application.yml）
+- 请求超时 5s，失败自动切换 DeepSeek
+- 所有请求写入结构化日志（含 user_id, intent, model, latency_ms）
+- 返回的 JSON 严格按照 TRD 第三章 API 规范</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第二章（架构）+ 第三章（API）+ CODE-01（代码骨架）</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 J-02 · Risk Engine 完整实现</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Java Spring Boot 后端，负责 Aivora Risk Engine
+【任务】基于 RiskEngineService.java 骨架，生成完整风控服务：
+
+1. RiskEngineService.java — 完整三档逻辑（保守/推荐/激进/关闭），参数：
+   - 保守：单笔1-5%，杠杆10x，日亏损5%强制，连亏2笔×0.5强制
+   - 推荐：单笔1-10%默认2%，杠杆50x，日亏损10%提醒，连亏3笔×0.7建议
+   - 激进：单笔1-20%，不限杠杆，日亏损15%提示，连亏5笔仅提示
+   
+2. RiskMode.java — 枚举，每个 mode 携带对应参数（getDailyLossLimitPct, getMinRRatio 等）
+
+3. RiskCheckResult.java — 结果对象（PASSED/WARNING/REJECTED + 原因文字）
+
+4. UserRiskProfileService.java — 读写 user_risk_profile 表，关闭风控需验证 risk_off_signed=true
+
+要求：
+- 服务端校验不可被前端绕过（HTTP API 层再次调用 checkBeforeOrder）
+- 所有拒绝/警告操作写 audit log
+- 单元测试覆盖：R01保守超限/R02推荐警告/R03激进不拦/R04日亏损熔断</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第五章（风险引擎参数表）+ CODE-02（代码骨架）</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 J-03 · Trade Score 算法</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Java 量化工程师，负责 Aivora Trade Score 算法
+【依赖库】TA4J 0.16 (https://github.com/ta4j/ta4j)
+【任务】基于 TradeScoreService.java 骨架，补全完整实现：
+
+1. 趋势分 25% — EMA20/EMA50 金叉死叉 + ADX 趋势强度判断
+2. 结构分 20% — 识别最近 20 根 K 线的支撑/阻力位，判断价格在结构中的位置
+3. 波动分 20% — ATR 百分比 0.01-0.04 满分，过高或过低扣分
+4. 资金流向分 15% — funding_rate（合约资金费率）+ volume_change_pct（成交量变化%）
+5. R值分 20% — 基于 1.5×ATR 止损 + 2.5×ATR 止盈，R≥2.0满分，R<1.5得5分
+
+额外要求：
+- 计算结果缓存到 Redis，key=symbol+timeframe，TTL=60s
+- 分数 < 60 时同时返回原因数组（如 ["趋势不明确","资金费率偏高"]）
+- 异步计算，不阻塞 AI 主流程（CompletableFuture）</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第二章（Router 规则）+ CODE-03（代码骨架）</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 J-04 · 坏习惯分析</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Java 后端，负责坏习惯分析模块
+【任务】生成 TradeHabitAnalysisService.java，从历史交易数据识别坏习惯：
+
+识别以下 4 种习惯类型（存入 user_trade_habit 表）：
+1. NIGHT_TRADING — 1:00-4:00 下单，统计近30笔中的占比和胜率
+2. CHASING — 追涨类入场（入场价 > EMA20 的 1.5% 以上），统计亏损率
+3. EARLY_TP — 止盈过早（持仓时间低于平均持仓时间的 50%），统计损失收益比
+4. HIGH_LEVERAGE — 杠杆 >20x 时的回撤放大系数
+
+输出格式（传给 AI 生成自然语言）：
+- habit_type, count_30d, loss_rate, avg_loss_amt
+- 同时调用 DeepSeek API 生成个性化中文建议（1-2句）
+
+要求：定时任务每天 6:00 AM 跑一次，写入 user_trade_habit 表</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第四章（数据库 user_trade_habit 表）</div>
+      </div>
+    </div>
+
+    <!-- Flutter 提示词 -->
+    <div class="section" id="prompt-flutter">
+      <div class="chapter-div" style="border-top:2px solid var(--blue);">
+        <span class="chapter-num" style="color:var(--blue);background:var(--blue-d);border-color:rgba(59,130,246,.3)">PROMPTS · Flutter</span>
+        <div><div class="chapter-title">Flutter 研发 Claude 提示词库</div><div class="chapter-sub">首页重构 · Chat UI · Drawer · Bottom Sheet</div></div>
+      </div>
+      <span class="role-badge flutter">Flutter 研发</span>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 F-01 · 首页重构 + Drawer</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Flutter 3.x 前端，负责 Aivora App 首页完全重构
+【技术栈】Flutter + Riverpod 2.x + Dio + web_socket_channel + Lottie
+【任务】
+
+1. 移除现有 BottomNavigationBar，根路由改为 AIChatPage
+2. 生成 MainScaffold.dart：
+   - AppBar：三横线（Drawer 触发）+ AIVORA Logo + 余额 Chip + 通知铃铛
+   - Drawer：AivoraDrawer（4个区域：用户头部/主导航/AI功能/账户管理）
+   - body：AIChatPage
+
+3. 生成 AivoraDrawer.dart，包含以下入口（带图标+角标）：
+   - 主导航：小龙虾(🦞)/市场/合约/现货/资产
+   - AI功能：账户健康/交易计划/坏习惯/再平衡/KOL跟单
+   - 工具：收益榜/PK对战
+   - 账户：设置/安全/充值
+
+4. 颜色规范：
+   - 主色 #00C896，小龙虾橙红 #D95B3A
+   - 背景 #0E1115，卡片 #141820
+   - Drawer 宽度 85% 屏幕
+
+Drawer 动画：duration 280ms，cubic-bezier(0.4, 0, 0.2, 1)</div>
+        <div class="prompt-meta">📎 配合使用：PRD 第二章（导航架构）+ CODE-04（Widget 结构）</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 F-02 · 小龙虾 Chat UI</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Flutter 研发，负责小龙虾 AI 对话页 UI
+【任务】生成 AIChatPage.dart 完整实现：
+
+1. CrayfishHeader — 小龙虾头像(🦞) + 橙红脉冲动画(Lottie) + 在线状态文字
+2. ChatMessageList — ListView.builder，支持：
+   - AIMessageBubble（左对齐，深色背景 #141820，圆角 14px 左上4px）
+   - UserMessageBubble（右对齐，绿色半透明背景）
+   - TypingIndicator（三点闪烁，duration:1200ms，各点delay:0/200/400ms）
+3. TradePlanCard（内嵌在气泡内）：
+   - 顶部：交易对（IBM Plex Mono）+ 方向标签（LONG绿/SHORT红）
+   - 数据行：标签灰色左对齐，数值Mono右对齐，止损红色，止盈绿色
+   - Trade Score 进度条：绿色渐变，高度4px
+4. ActionButtons — CTA 按钮组（主按钮绿色，危险按钮红色）
+5. PromptChipsRow — 横向滚动快捷词
+6. ChatInputBar — + 号(金刚区) + 输入框 + 发送按钮
+
+消息出现动画：translateY 6→0 + opacity 0→1, duration:280ms</div>
+        <div class="prompt-meta">📎 配合使用：PRD 第五章（UI规范）+ CODE-04（Provider 设计）</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 F-03 · 下单 Bottom Sheet</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Flutter 研发，负责下单确认弹窗
+【任务】生成 OrderConfirmBottomSheet.dart：
+
+底部弹出（duration:300ms，cubic-bezier(0.4,0,0.2,1)），包含：
+1. 顶部 Pill（36px，灰色，下滑关闭）
+2. 标题「确认下单」+ 副标题「请仔细确认参数」
+3. 参数列表（每行独立卡片背景 #1C2534）：
+   - 交易对 / 方向 / 仓位金额 / 止损价（红色） / 止盈价（绿色）
+   - 最大亏损（红色，字号比正文大2px，显著标注）
+4. 风控状态条（颜色区分）：
+   - 通过：绿色背景，「✓ 风控通过」
+   - 警告：琥珀色背景，「⚠ 警告 + 原因文字」，额外显示「[仍要下单]」按钮
+   - 拒绝：红色背景，「✗ 已拒绝 + 原因」，无确认按钮
+5. 按钮组：取消（灰）+ 确认下单→（绿，高52px，圆角12px）
+
+调用 POST /ai/v1/order/confirm API，user_confirmed=true</div>
+        <div class="prompt-meta">📎 配合使用：PRD 第四章（Bottom Sheet 规格）+ TRD 第三章（下单 API）</div>
+      </div>
+    </div>
+
+    <!-- Go 提示词 -->
+    <div class="section" id="prompt-go">
+      <div class="chapter-div" style="border-top:2px solid var(--teal);">
+        <span class="chapter-num" style="color:var(--teal);background:var(--teal-d);border-color:rgba(20,184,166,.3)">PROMPTS · Go</span>
+        <div><div class="chapter-title">Go 研发 Claude 提示词</div><div class="chapter-sub">内部行情 WebSocket 服务完整实现</div></div>
+      </div>
+      <span class="role-badge go">Go 研发</span>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 G-01 · 行情 WebSocket 完整服务</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】Go 1.21 研发，负责 Aivora 行情 WebSocket 服务
+【技术栈】Go 1.21 + Gin + gorilla/websocket
+【重要说明】行情数据来自 Aivora 自有撮合引擎（内部 WebSocket），不是 Binance 或任何第三方，地址从环境变量 INTERNAL_FEED_URL 读取
+
+【任务】基于 main.go 骨架，生成完整可运行代码，包括：
+
+1. Hub 客户端管理
+   - register(conn) / unregister(conn) 线程安全
+   - 维护 map[*websocket.Conn][]string（记录每个客户端订阅的 symbol）
+
+2. 订阅协议处理（Flutter → Go）
+   - {"action":"subscribe","symbols":["BTCUSDT","ETHUSDT"]}
+   - {"action":"unsubscribe","symbols":["BTCUSDT"]}
+   - 只推送客户端订阅的 symbol
+
+3. 内部行情消费（Go → 订阅自有撮合引擎）
+   - 连接 INTERNAL_FEED_URL，断线每3秒自动重连
+   - 解析行情 JSON，按 symbol 路由广播给对应客户端
+
+4. 心跳机制
+   - 60s 无数据发 ping，无响应则断开客户端
+
+5. HTTP 接口（Gin）
+   - GET /health — {"status":"ok","connections":N}
+   - GET /ws — WebSocket 升级
+
+6. 优雅关闭（signal.Notify，5s 超时）
+7. Dockerfile（多阶段构建，最终镜像 < 20MB）</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第一章 1.3（Go 技术栈）+ TRD 第三章（WebSocket 协议）</div>
+      </div>
+    </div>
+
+    <!-- QA 提示词 -->
+    <div class="section" id="prompt-qa">
+      <div class="chapter-div" style="border-top:2px solid var(--purple);">
+        <span class="chapter-num" style="color:var(--purple);background:var(--purple-d);border-color:rgba(168,85,247,.3)">PROMPTS · QA</span>
+        <div><div class="chapter-title">QA 测试 Claude 提示词</div><div class="chapter-sub">单元测试 · 性能测试 · 风控验证</div></div>
+      </div>
+      <span class="role-badge qa">QA 研发</span>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 Q-01 · 风控引擎单元测试</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】QA 测试工程师，负责 Aivora 风控引擎测试
+【技术栈】JUnit 5 + Mockito + Spring Boot Test
+【任务】生成 RiskEngineServiceTest.java，覆盖以下用例：
+
+R01 — 保守型超限必须 REJECTED（单笔6% > 5%上限，assert status=REJECTED，无法下单）
+R02 — 推荐型超限返回 WARNING（单笔12% > 10%，assert status=WARNING，[仍要下单]按钮存在）
+R03 — 激进型不拦截（单笔18%，assert status=PASSED，无任何拦截）
+R04 — 日亏损熔断（保守型当日亏5.5%，assert status=REJECTED）
+R05 — 关闭风控全部通过（risk_off=true，任意参数，assert status=PASSED_NO_CHECK）
+R06 — 服务端绕过测试（直接调用 checkBeforeOrder，保守型超限，assert 仍然 REJECTED）
+
+要求：
+- 用 @MockBean mock assetService 和 tradeLogRepo
+- 每个 test 独立，不依赖数据库
+- 用 assertThat 断言结果，错误信息要包含超标原因
+- 加上测试注释说明为什么这个用例重要</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第七章（测试用例 R01-R06）</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-header">
+          <div class="prompt-card-title"><span class="prompt-icon">🤖</span>提示词 Q-02 · JMeter 性能测试脚本</div>
+          <button class="copy-btn" onclick="copyPrompt(this)">⎘ 复制提示词</button>
+        </div>
+        <div class="prompt-body">【我的角色】QA 工程师，负责 Aivora AI 接口性能测试
+【任务】生成 JMeter 测试计划（.jmx 文件内容 或 详细配置步骤）：
+
+测试场景 1：AI Chat 接口压测
+- 目标：50 并发，持续 5min，统计 P90 < 2.5s
+- URL: POST https://api.aivora.com/ai/v1/chat
+- 请求体：{"message":"帮我做ETH交易计划","session_id":"${__UUID}","context":{"risk_mode":"recommended","vip_level":1}}
+- Header：Authorization: Bearer test_token
+- 断言：status=200，response time < 5000ms，body contains "trade_plan"
+
+测试场景 2：下单接口压测
+- 目标：100 并发，持续 2min，错误率 < 0.1%
+- URL: POST /ai/v1/order/confirm
+- 监听器：Aggregate Report，Summary Report
+- 断言：P90 < 500ms
+
+测试场景 3：WebSocket 行情延迟
+- 验证 Flutter 收到行情的时间戳 vs 服务器推送时间戳，差值 < 500ms
+- 编写 Groovy 脚本计算延迟
+
+输出：JMeter 测试计划 XML 内容 + 执行命令 + 结果分析方法</div>
+        <div class="prompt-meta">📎 配合使用：TRD 第七章（性能测试指标）</div>
+      </div>
+    </div>
+
+    <!-- ═══ 排期 ═══ -->
+    <div class="section" id="schedule">
+      <div class="chapter-div">
+        <span class="chapter-num">SCHEDULE</span>
+        <div><div class="chapter-title">30天排期 Gantt</div><div class="chapter-sub">4周冲刺计划</div></div>
+      </div>
+      <div class="gantt-wrap"><table class="gantt">
+        <thead><tr><th style="text-align:left;min-width:200px">任务模块</th><th>负责</th><th style="background:var(--green)">W1</th><th style="background:var(--blue)">W2</th><th style="background:var(--amber)">W3</th><th style="background:var(--red)">W4</th><th>备注</th></tr></thead>
+        <tbody id="ganttBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ 测试用例 ═══ -->
+    <div class="section" id="tests">
+      <div class="chapter-div">
+        <span class="chapter-num">TESTS</span>
+        <div><div class="chapter-title">测试用例</div><div class="chapter-sub">AI 功能 · 风控 · E2E · 性能</div></div>
+      </div>
+      <span class="role-badge qa">QA 研发</span>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>场景</th><th>输入条件</th><th>预期结果</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono td-green">T01</td><td>冷启动自动扫描</td><td>App 冷启动 &gt;6h</td><td>AI 自动出现账户健康消息</td><td>3s 内出现，含风险分 + 3个CTA</td></tr>
+          <tr><td class="td-mono td-green">T02</td><td>普通问答</td><td>"什么是止损"</td><td>文字解释 + CTA 按钮</td><td>P90 &lt; 2.5s，选 Qwen 7B</td></tr>
+          <tr><td class="td-mono td-green">T03</td><td>交易计划生成</td><td>"帮我做 ETH 做多计划"</td><td>完整计划卡片</td><td>entry/sl/tp/size/score 全部有值</td></tr>
+          <tr><td class="td-mono td-amber">T04</td><td>Score 低拦截</td><td>Score &lt; 60 的标的</td><td>「建议观望」无下单按钮</td><td>无计划卡片，有解释文字</td></tr>
+          <tr><td class="td-mono td-red">R01</td><td>保守型超限拒绝</td><td>保守型，单笔 6%</td><td>REJECTED，无法下单</td><td>API 层也拦截，不可绕过</td></tr>
+          <tr><td class="td-mono td-amber">R02</td><td>推荐型警告可继续</td><td>推荐型，单笔 12%</td><td>WARNING，可点仍要下单</td><td>Bottom Sheet 显示警告原因</td></tr>
+          <tr><td class="td-mono td-green">R03</td><td>激进型不拦截</td><td>激进型，单笔 18%</td><td>仅提示，正常下单</td><td>无拦截标记</td></tr>
+          <tr><td class="td-mono td-red">R04</td><td>日亏损熔断</td><td>保守型，当日亏 5.5%</td><td>REJECTED，禁止下单</td><td>AI 推送熔断提醒</td></tr>
+          <tr><td class="td-mono td-green">E01</td><td>完整下单 E2E</td><td>计划→一键开多→确认</td><td>订单成功</td><td>ai_order_log 有记录</td></tr>
+          <tr><td class="td-mono td-red">E02</td><td>API 绕过测试</td><td>直接 POST /order/confirm</td><td>服务端仍 REJECTED</td><td>前端绕不过</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- ═══ CHECKLIST ═══ -->
+    <div class="section" id="checklist">
+      <div class="chapter-div">
+        <span class="chapter-num">CHECKLIST</span>
+        <div><div class="chapter-title">上线前 Checklist</div><div class="chapter-sub">点击打勾，追踪进度</div></div>
+      </div>
+      <div class="box amber"><div class="box-icon">⚡</div><div class="box-body"><p>点击每一项可打勾，进度自动同步到左下角进度条。30天 Sprint 结束前所有 P0 项必须全绿。</p></div></div>
+
+      <h3>Week 1 — 基础环境</h3>
+      <ul class="checklist" id="cl-w1">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>vLLM 部署 + Qwen 7B/14B 本地跑通，curl 测试 &lt; 3s</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Spring Boot AI Gateway 框架，POST /ai/v1/chat 返回 mock 数据</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>行情 + 账户 + 持仓 Tool 接口，对接自有平台 API 返回真实数据</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Trade Score 算法初版（5维度），ETH/BTC 分数与人工判断基本一致</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Go WebSocket 行情服务，连接内部撮合引擎，Flutter 收到行情 &lt; 500ms</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Flutter 首页框架搭建，移除 Tab Bar，Drawer 基础结构存在</li>
+      </ul>
+
+      <h3>Week 2 — AI 核心</h3>
+      <ul class="checklist" id="cl-w2">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>AI Router 意图识别，6 种 intent 准确率 &gt; 85%</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>generateTradePlan 工具，输出 entry/sl/tp/size/R值完整字段</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Account Health Check，冷启动自动发出包含风险分的扫描消息</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>小龙虾 Chat UI 完整版，气泡 + 交易计划卡片 + 打字动效</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Drawer 完整版（4个区域，15个入口全部可点击）</li>
+      </ul>
+
+      <h3>Week 3 — 差异化核心</h3>
+      <ul class="checklist" id="cl-w3">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>一键下单 + Risk Engine + Bottom Sheet E2E 全链路测试通过</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>三档风险模式 + 关闭功能，切换即时生效</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>金刚区（+ 号面板，10个入口），弹出动画 &lt; 200ms</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>坏习惯分析（NIGHT_TRADING/CHASING/EARLY_TP 3种），历史数据验证准确</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>FCM 推送集成，强平预警 + 新机会推送到 Flutter</li>
+      </ul>
+
+      <h3>Week 4 — 上线冲刺</h3>
+      <ul class="checklist" id="cl-w4">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>风险再平衡方案生成，步骤清晰可执行</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Prompt 推荐动态调整，高风险账户时优先显示再平衡相关</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Grafana Dashboard，P90 延迟 + AI 成功率 + 风控拦截率可见</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>JMeter 性能测试通过（50并发 P90 &lt; 2.5s，100并发错误率 &lt; 0.1%）</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>风控绕过测试通过（直接 API 调用仍被拦截）</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>内测 50 用户完成，完成 ≥5 个紧急反馈修复</li>
+      </ul>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<div id="toast"></div>
+
+<script>
+// ── Copy code ──
+function copyCode(btn){
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓ 已复制';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='⎘ 复制';btn.classList.remove('copied');},2000);
+    showToast('代码已复制到剪贴板');
+  });
+}
+
+// ── Copy prompt ──
+function copyPrompt(btn){
+  const body = btn.closest('.prompt-card').querySelector('.prompt-body').innerText;
+  navigator.clipboard.writeText(body).then(()=>{
+    btn.textContent='✓ 已复制';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='⎘ 复制提示词';btn.classList.remove('copied');},2500);
+    showToast('✓ 提示词已复制，打开 Claude 粘贴即可');
+  });
+}
+
+// ── Toast ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── Active nav ──
+function setActive(el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  const title = el.textContent.trim();
+  document.getElementById('breadcrumb').textContent = title;
+}
+
+// ── Role filter ──
+function filterRole(role, chip){
+  document.querySelectorAll('.role-chip').forEach(c=>{
+    c.className='role-chip';
+  });
+  chip.className='role-chip active-'+role;
+  // highlight relevant nav items
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(role==='all'){n.style.opacity='1';}
+    else if(n.classList.contains('role-'+role)){n.style.opacity='1';}
+    else{n.style.opacity='0.3';}
+  });
+}
+
+// ── Checklist ──
+function toggleCheck(li){
+  li.classList.toggle('checked');
+  const box = li.querySelector('.check-box');
+  box.textContent = li.classList.contains('checked') ? '✓' : '';
+  updateProgress();
+}
+
+function updateProgress(){
+  const all = document.querySelectorAll('.checklist li');
+  const done = document.querySelectorAll('.checklist li.checked');
+  const pct = Math.round(done.length/all.length*100);
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+}
+
+// ── Gantt ──
+const ganttData = [
+  ['vLLM 部署 + 模型配置','Java后端',[1,0,0,0],'关键路径'],
+  ['AI Gateway + Router','Java后端',[1,1,0,0],''],
+  ['Trade Score 算法（TA4J）','量化',[1,1,0,0],''],
+  ['Tool Layer 6个接口','Java+兼职',[1,1,0,0],''],
+  ['Go 内部行情 WebSocket','Go研发',[1,0,0,0],'2天完成'],
+  ['Flutter 首页重构（无TabBar）','Flutter',[1,1,0,0],''],
+  ['小龙虾 Chat UI 完整版','Flutter',[0,1,0,0],''],
+  ['Drawer 完整（4区域）','Flutter',[0,1,1,0],''],
+  ['Account Health Check','Java后端',[0,1,0,0],''],
+  ['交易计划生成 E2E','Java+量化',[0,1,1,0],''],
+  ['一键下单 + Bottom Sheet','全员',[0,0,1,0],'关键路径'],
+  ['风险引擎三档（Java+Flutter）','Java+Flutter',[0,0,1,0],''],
+  ['金刚区 + FCM 推送','Flutter+Java',[0,0,1,0],''],
+  ['坏习惯分析','Java后端',[0,0,1,0],''],
+  ['再平衡 + Prompt 推荐','Java+Flutter',[0,0,0,1],''],
+  ['监控+日志+压测+内测','全员',[0,0,0,1],''],
+];
+const colors = ['#22C55E','#3B82F6','#F59E0B','#EF4444'];
+const tbody = document.getElementById('ganttBody');
+ganttData.forEach(([task,who,weeks,note])=>{
+  const tr = document.createElement('tr');
+  let html = `<td>${task}</td><td style="color:var(--text2);font-size:11px;white-space:nowrap">${who}</td>`;
+  weeks.forEach((on,i)=>{
+    if(on){
+      html += `<td style="padding:4px 6px"><div class="gantt-bar" style="background:${colors[i]}">&nbsp;</div></td>`;
+    } else {
+      html += `<td class="gantt-empty"></td>`;
+    }
+  });
+  html += `<td style="font-size:11px;color:${note.includes('关键')?'#EF4444':'var(--text2)'}">${note}</td>`;
+  tr.innerHTML = html;
+  tbody.appendChild(tr);
+});
+
+// ── Search ──
+const searchData = [];
+document.querySelectorAll('h2,h3,h4,.prompt-card-title').forEach(el=>{
+  const id = el.closest('[id]')?.id || '';
+  if(el.textContent.trim()) searchData.push({text:el.textContent.trim(),id});
+});
+
+function handleSearch(val){
+  const res = document.getElementById('searchResults');
+  if(!val.trim()){res.style.display='none';return;}
+  const matches = searchData.filter(s=>s.text.toLowerCase().includes(val.toLowerCase())).slice(0,8);
+  if(!matches.length){res.style.display='none';return;}
+  res.innerHTML = matches.map(m=>`<div class="search-result-item" onclick="goTo('${m.id}','${m.text}')">${m.text}</div>`).join('');
+  res.style.display='block';
+}
+
+function goTo(id,text){
+  document.getElementById('searchResults').style.display='none';
+  document.getElementById('searchInput').value='';
+  if(id) document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('breadcrumb').textContent=text;
+}
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.sidebar-search')){
+    document.getElementById('searchResults').style.display='none';
+  }
+});
+
+// ── Scroll spy ──
+const sections = document.querySelectorAll('.section[id]');
+const navItems = document.querySelectorAll('.nav-item');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id = e.target.id;
+      navItems.forEach(n=>{
+        const href = n.getAttribute('href');
+        if(href === '#'+id){
+          n.classList.add('active');
+          document.getElementById('breadcrumb').textContent = n.textContent.trim();
+        } else {
+          n.classList.remove('active');
+        }
+      });
+    }
+  });
+},{threshold:0.2,rootMargin:'-60px 0px -60% 0px'});
+sections.forEach(s=>observer.observe(s));
+</script>
+
+<!-- Comment Layer -->
+<div id="commentLayer"></div>
+
+<!-- Comment Input Popup -->
+<div id="commentInputPop">
+  <div class="cip-title">💬 添加评论</div>
+  <textarea id="cipText" rows="3" placeholder="写下你的想法..." maxlength="300"></textarea>
+  <div class="cip-btns">
+    <button class="cip-submit" onclick="submitComment()">发布</button>
+    <button class="cip-cancel" onclick="cancelComment()">取消</button>
+  </div>
+</div>
+
+<!-- Edit Done Banner -->
+<div id="editBanner">
+  <span>✏️ 编辑模式开启中 — 点击任意文字直接编辑</span>
+  <button id="editDoneBtn" onclick="toggleEditMode()">完成</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  PORTAL RUNTIME: Auth + Comments + Edit Mode
+// ══════════════════════════════════════════════
+
+const sess = window._sess || JSON.parse(localStorage.getItem('aivora_session') || '{}');
+const ME = { username: sess.username, nickname: sess.nickname, token: sess.token };
+
+// Colour palette for avatars
+const COLORS = ['#00C896','#3B82F6','#F59E0B','#EC4899','#8B5CF6','#14B8A6','#F97316','#EF4444'];
+function avatarColor(str) {
+  let h=0; for(let i=0;i<(str||'').length;i++) h=(h*31+str.charCodeAt(i))&0xffffffff;
+  return COLORS[Math.abs(h)%COLORS.length];
+}
+function initials(str) { return (str||'?').slice(0,2).toUpperCase(); }
+function timeAgo(ts) {
+  const d=Date.now()-ts, m=Math.floor(d/60000), h=Math.floor(m/60), day=Math.floor(h/24);
+  if(day>0) return day+'天前';
+  if(h>0) return h+'小时前';
+  if(m>0) return m+'分钟前';
+  return '刚刚';
+}
+
+// ── USER BAR ──
+function initUserBar() {
+  const topActions = document.querySelector('.topbar-actions');
+  if(!topActions) return;
+
+  // Build user bar
+  const ub = document.createElement('div');
+  ub.id = 'userBar';
+  ub.innerHTML = `
+    <button id="editToggleBtn" onclick="toggleEditMode()" title="开启编辑模式">✏️ 编辑</button>
+    <button id="commentToggleBtn" onclick="toggleCommentMode()" title="点击页面任意位置添加评论">💬 评论</button>
+    <div id="userAvatar" title="点击退出登录" onclick="logout()" style="background:${avatarColor(ME.username)}">${initials(ME.nickname||ME.username)}</div>
+    <span id="userNick">${ME.nickname||ME.username}</span>
+  `;
+  topActions.prepend(ub);
+}
+
+// ── EDIT MODE ──
+let editMode = false;
+const EDITABLE_SELECTORS = 'p, h1, h2, h3, h4, li, td, th, .anno-text, .chapter-title, .chapter-sub, .box-body p, .formula, .stat-num, .stat-label';
+
+function toggleEditMode() {
+  editMode = !editMode;
+  const btn = document.getElementById('editToggleBtn');
+  const banner = document.getElementById('editBanner');
+
+  if(editMode) {
+    // Enable editing
+    document.querySelectorAll(EDITABLE_SELECTORS).forEach(el => {
+      el.contentEditable = 'true';
+      el.spellcheck = false;
+    });
+    document.body.classList.add('edit-mode');
+    btn.classList.add('active');
+    btn.textContent = '✏️ 编辑中...';
+    banner.classList.add('show');
+  } else {
+    // Disable editing
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.contentEditable = 'false';
+    });
+    document.body.classList.remove('edit-mode');
+    btn.classList.remove('active');
+    btn.textContent = '✏️ 编辑';
+    banner.classList.remove('show');
+  }
+}
+
+// ── COMMENT MODE ──
+let commentMode = false;
+let pendingX = 0, pendingY = 0;
+
+function toggleCommentMode() {
+  commentMode = !commentMode;
+  const btn = document.getElementById('commentToggleBtn');
+  document.body.classList.toggle('comment-mode', commentMode);
+  btn.classList.toggle('active', commentMode);
+  btn.textContent = commentMode ? '💬 点击放置...' : '💬 评论';
+  if(!commentMode) cancelComment();
+}
+
+// Click anywhere to place comment
+document.addEventListener('click', function(e) {
+  if(!commentMode) return;
+  // Don't trigger on UI elements
+  if(e.target.closest('#commentInputPop') || e.target.closest('.cbubble') ||
+     e.target.closest('#userBar') || e.target.closest('.topbar')) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  // Store position relative to document
+  pendingX = e.pageX;
+  pendingY = e.pageY;
+
+  // Show input popup near click
+  const pop = document.getElementById('commentInputPop');
+  pop.classList.add('show');
+  const vpW = window.innerWidth;
+  let left = e.clientX + 12;
+  if(left + 290 > vpW) left = e.clientX - 290 - 12;
+  pop.style.left = left + 'px';
+  pop.style.top = (e.clientY - 20) + 'px';
+  document.getElementById('cipText').value = '';
+  document.getElementById('cipText').focus();
+}, true);
+
+function cancelComment() {
+  document.getElementById('commentInputPop').classList.remove('show');
+  pendingX = 0; pendingY = 0;
+}
+
+async function submitComment() {
+  const text = document.getElementById('cipText').value.trim();
+  if(!text) return;
+  cancelComment();
+  toggleCommentMode(); // exit comment mode after placing
+
+  try {
+    const res = await fetch('/api/comments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token: ME.token, action: 'add',
+        text, nickname: ME.nickname, username: ME.username,
+        docX: pendingX, docY: pendingY,
+      })
+    });
+    const c = await res.json();
+    if(c.id) renderBubble(c);
+  } catch(e) { console.error('Comment error:', e); }
+}
+
+// ── RENDER BUBBLES ──
+function renderBubble(c) {
+  const layer = document.getElementById('commentLayer');
+  const existing = document.getElementById('bubble_' + c.id);
+  if(existing) existing.remove();
+
+  const div = document.createElement('div');
+  div.className = 'cbubble';
+  div.id = 'bubble_' + c.id;
+  div.style.left = c.docX + 'px';
+  div.style.top = c.docY + 'px';
+
+  const color = avatarColor(c.username);
+  const isOwn = c.username === ME.username;
+  const replyCount = (c.replies||[]).length;
+
+  div.innerHTML = `
+    <div class="cbubble-pin" style="background:${color}" onclick="toggleBubble('${c.id}')">
+      ${initials(c.nickname||c.username)}
+      ${replyCount > 0 ? `<div class="pin-count">${replyCount}</div>` : ''}
+    </div>
+    <div class="cbubble-card" id="card_${c.id}">
+      <div class="cbc-header">
+        <div class="cbc-av" style="background:${color}">${initials(c.nickname||c.username)}</div>
+        <div class="cbc-name">${c.nickname||c.username}</div>
+        <div class="cbc-time">${timeAgo(c.createdAt)}</div>
+        ${isOwn ? `<div class="cbc-del" onclick="deleteComment('${c.id}')" title="删除">✕</div>` : ''}
+      </div>
+      <div class="cbc-text">${escHtml(c.text)}</div>
+      <div class="cbc-replies" id="replies_${c.id}">
+        ${(c.replies||[]).map(r => `
+          <div class="cbc-reply">
+            <div class="cbc-reply-meta">
+              <span class="cbc-reply-name">${escHtml(r.nickname||r.username)}</span>
+              <span>${timeAgo(r.createdAt)}</span>
+            </div>
+            <div class="cbc-reply-text">${escHtml(r.text)}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="cbc-reply-input">
+        <input class="cbc-reply-inp" id="replyInp_${c.id}" placeholder="回复..." 
+               onkeydown="if(event.key==='Enter')sendReply('${c.id}')">
+        <button class="cbc-send-btn" onclick="sendReply('${c.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  // Close bubble when clicking outside
+  document.addEventListener('click', function handler(e) {
+    if(!div.contains(e.target) && !commentMode) {
+      document.getElementById('card_' + c.id)?.classList.remove('open');
+    }
+  });
+
+  layer.appendChild(div);
+
+  // Adjust layer height
+  adjustLayerHeight();
+}
+
+function toggleBubble(id) {
+  const card = document.getElementById('card_' + id);
+  if(!card) return;
+  const isOpen = card.classList.contains('open');
+  // Close all others
+  document.querySelectorAll('.cbubble-card.open').forEach(c => c.classList.remove('open'));
+  if(!isOpen) {
+    card.classList.add('open');
+    // Flip if near right edge
+    const rect = card.parentElement.getBoundingClientRect();
+    if(rect.left + 260 > window.innerWidth) card.classList.add('flip-left');
+    else card.classList.remove('flip-left');
+    // Scroll reply input into view
+    setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50);
+  }
+}
+
+async function sendReply(commentId) {
+  const inp = document.getElementById('replyInp_' + commentId);
+  const text = inp?.value.trim();
+  if(!text) return;
+  inp.value = '';
+  try {
+    const res = await fetch('/api/comments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: ME.token, action: 'reply', commentId, text, nickname: ME.nickname })
+    });
+    const c = await res.json();
+    if(c.id) renderBubble(c); // re-render with new reply
+  } catch(e) { console.error('Reply error:', e); }
+}
+
+async function deleteComment(commentId) {
+  if(!confirm('确定删除这条评论？')) return;
+  try {
+    await fetch('/api/comments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: ME.token, action: 'delete', commentId })
+    });
+    document.getElementById('bubble_' + commentId)?.remove();
+  } catch(e) { console.error('Delete error:', e); }
+}
+
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function adjustLayerHeight() {
+  const layer = document.getElementById('commentLayer');
+  if(layer) {
+    const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    layer.style.height = docH + 'px';
+  }
+}
+
+// ── LOAD ALL COMMENTS ──
+async function loadComments() {
+  try {
+    const res = await fetch('/api/comments');
+    const comments = await res.json();
+    comments.forEach(c => renderBubble(c));
+    // Adjust after images/content load
+    setTimeout(adjustLayerHeight, 1000);
+  } catch(e) { console.error('Load comments error:', e); }
+}
+
+// ── LOGOUT ──
+function logout() {
+  if(!confirm('确定退出登录？')) return;
+  localStorage.removeItem('aivora_session');
+  window.location.href = '/index.html';
+}
+
+// Prevent comment click from propagating when edit mode off
+document.addEventListener('keydown', function(e) {
+  if(e.key === 'Escape') {
+    cancelComment();
+    if(commentMode) toggleCommentMode();
+  }
+});
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', function() {
+  // Make content area relative so comment layer works
+  const main = document.getElementById('main');
+  if(main) {
+    main.style.position = 'relative';
+    // Move comment layer inside main for correct positioning
+    const layer = document.getElementById('commentLayer');
+    if(layer) main.appendChild(layer);
+  }
+  initUserBar();
+  loadComments();
+  window.addEventListener('resize', adjustLayerHeight);
+  window.addEventListener('scroll', adjustLayerHeight);
+});
+</script>
+
+</body>
+</html>
